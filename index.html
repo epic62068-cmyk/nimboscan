@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nimbo Scan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;700&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#d8f1ff;--panel:#fff;--panel2:#eaf7ff;--ink:#17356b;--mute:#52709f;--line:#17356b;--cyan:#6fd3ff;--pink:#ffa6d5;--yellow:#ffe566;--green:#9af0b8;--red:#ff8c96;--accent:#0b72c4;--disp:'Fredoka','Trebuchet MS',sans-serif;--hud:'Chakra Petch',ui-monospace,monospace}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;background:var(--bg);background-image:radial-gradient(ellipse 70px 30px at 20% 30%,#fff 98%,transparent),radial-gradient(ellipse 45px 22px at 32% 27%,#fff 98%,transparent),radial-gradient(ellipse 80px 32px at 80% 75%,#fff 98%,transparent),radial-gradient(ellipse 44px 24px at 70% 71%,#fff 98%,transparent);background-size:360px 420px;color:var(--ink);font:400 16px/1.5 var(--disp);overflow-x:hidden}
+img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}*{box-sizing:border-box}
+#wrap{max-width:560px;margin:0 auto;padding:14px max(12px,env(safe-area-inset-right,0px)) 104px max(12px,env(safe-area-inset-left,0px))}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,6.8vw,30px);line-height:1}h2{font-size:clamp(22px,5.8vw,28px);line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+h3{font:700 12px var(--hud);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}h1 span{color:var(--accent)}
+.chip{font:700 11.5px/1.25 var(--hud);padding:4px 9px;border:3px solid var(--line);border-radius:99px;background:var(--panel2);max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;display:inline-block}
+header .chip{white-space:nowrap;flex-shrink:0}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:24px;box-shadow:0 5px 0 rgba(23,53,107,.25);padding:14px;min-width:0}
+.stage{padding:0;overflow:hidden;position:relative}.art{display:block;width:100%;height:auto;aspect-ratio:400/260}
+.stage img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#000}
+.hud i{position:absolute;width:28px;height:28px;border:4px solid var(--cyan);pointer-events:none}
+.hud i:nth-of-type(1){left:10px;top:10px;border-right:0;border-bottom:0}.hud i:nth-of-type(2){right:10px;top:10px;border-left:0;border-bottom:0}.hud i:nth-of-type(3){left:10px;bottom:10px;border-right:0;border-top:0}.hud i:nth-of-type(4){right:10px;bottom:10px;border-left:0;border-top:0}
+.beam{position:absolute;left:0;right:0;height:5px;background:var(--cyan);box-shadow:0 0 20px 7px rgba(111,211,255,.8);animation:beam 1.6s ease-in-out infinite alternate}
+@keyframes beam{from{top:2%}to{top:96%}}
+button,.btn{font:700 clamp(14px,4vw,17px)/1.25 var(--disp);color:var(--line);background:var(--cyan);border:4px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:12px 14px;cursor:pointer;text-align:center;display:block;width:100%;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+button:active,.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.alt{background:var(--panel);color:var(--ink)}.pink{background:var(--pink)}
+button:focus-visible,input:focus-visible,.btn:focus-within,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}ul{margin:6px 0 0;padding-left:18px}li{margin-bottom:3px}.mute{color:var(--mute);font-size:13.5px;overflow-wrap:anywhere}
+.meter{height:16px;border:3px solid var(--line);border-radius:99px;background:var(--panel2);overflow:hidden}.meter b{display:block;height:100%;background:var(--green);transition:width .35s ease}
+.lvl{margin-bottom:14px;padding:10px 14px}.lvl div:first-child{display:flex;justify-content:space-between;gap:8px;font-weight:700;flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:2px dashed var(--cyan);padding:6px 0}.row>span{min-width:0;overflow-wrap:anywhere}.row b{white-space:nowrap;flex-shrink:0}
+.badge{background:var(--yellow);border:3px solid var(--line);border-radius:18px;padding:10px 8px;text-align:center;font-size:12.5px;line-height:1.3;min-width:0;overflow-wrap:anywhere}.badge strong{display:block;font-size:14.5px;margin-bottom:2px}.badge.off{background:var(--panel2);border-style:dashed;color:var(--mute)}.note{background:var(--yellow);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats div{background:var(--panel2);border:3px solid var(--line);border-radius:16px;padding:10px;min-width:0}.stats strong{display:block;overflow-wrap:anywhere;font:700 clamp(16px,4.5vw,20px) var(--hud);font-variant-numeric:tabular-nums}
+.t-Common{background:#9fb4ff;color:var(--line)}.t-Uncommon{background:var(--green);color:var(--line)}.t-Rare{background:var(--cyan);color:var(--line)}.t-Epic{background:var(--pink);color:var(--line)}.t-Legendary{background:var(--yellow);color:var(--line)}
+.warn{background:var(--red);color:var(--line);font-weight:700}.party{background:var(--yellow);color:var(--line);text-align:center;animation:pop .5s cubic-bezier(.3,1.8,.5,1)}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.confetti{position:fixed;top:-14px;width:10px;height:16px;border-radius:3px;pointer-events:none;z-index:9;animation:fall 2.8s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:0;overflow:hidden;background:var(--panel);color:var(--ink);font-size:13.5px;line-height:1.25;border-radius:16px;display:flex;flex-direction:column;min-width:0}
+.tile>span{padding:8px 6px;display:flex;flex-direction:column;gap:5px;align-items:center;width:100%;min-width:0;overflow-wrap:anywhere;text-align:center}.tile .chip{font-size:10.5px;padding:3px 7px}.tile.locked .art{filter:grayscale(1) brightness(.45)}.tile img{width:100%;aspect-ratio:400/260;object-fit:cover;display:block}
+.search{display:flex;gap:8px;flex-wrap:wrap}.search input,.search select{font:500 16px var(--disp);background:var(--panel);color:var(--ink);border:4px solid var(--line);border-radius:14px;padding:9px 12px;min-width:0;width:100%;flex:1 1 140px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:3px solid var(--line);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:8}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:544px;margin:0 auto}
+nav button{background:var(--panel2);color:var(--mute);font-size:clamp(10px,2.7vw,12px);padding:8px 2px;min-width:0;box-shadow:none;border-width:3px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+nav button[aria-current=page]{background:var(--cyan);color:var(--line)}
+.scanning{animation:blink 1s steps(2) infinite;font-family:var(--hud);text-align:center;font-size:14px;overflow-wrap:anywhere}@keyframes blink{50%{opacity:.55}}
+.buddy{display:flex;align-items:center;gap:10px;margin-bottom:14px}.buddy button{all:unset;cursor:pointer;width:clamp(80px,24vw,110px);flex:none;animation:float 3s ease-in-out infinite}.buddy button:focus-visible{outline:3px solid var(--accent)}.buddy svg{display:block;width:100%;overflow:visible}
+.bubble{background:#fff;border:3px solid var(--line);border-radius:20px 20px 20px 4px;padding:10px 12px;font-weight:500;min-width:0;flex:1;overflow-wrap:anywhere;font-size:clamp(14px,3.8vw,16px)}
+.buddy.big{flex-direction:column}.buddy.big button{width:min(200px,52vw)}.buddy.big .bubble{border-radius:20px;text-align:center;flex:none}
+.pup,.eye,.mouth,.brow{transition:transform .25s}.eyes{transform-box:fill-box;transform-origin:center;animation:blink2 4.2s infinite}.eye{transform-box:fill-box;transform-origin:center}.star,.sweat,.qm{display:none}
+.m-shock button{animation:shake .35s linear 5,float 3s 1.8s infinite}.m-shock .eye{transform:scale(1.3)}.m-shock .pupin{transform:scale(.6)}.m-star .star{display:block}.m-star .pupin{display:none}.m-star button{animation:hop .6s ease-in-out infinite}
+.m-scared .sweat{display:block}.m-scared button{animation:shake .5s linear infinite}.m-confused .qm{display:block}.m-confused button{animation:tilt 2s ease-in-out infinite}.m-scan .eyes{animation:none}.pupin{transform-box:fill-box;transform-origin:center}
+@keyframes float{50%{transform:translateY(-7px)}}@keyframes hop{50%{transform:translateY(-14px) rotate(5deg)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@keyframes tilt{50%{transform:rotate(-10deg)}}@keyframes blink2{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+select,textarea{font:500 16px var(--disp);background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:9px 12px;width:100%;max-width:100%}.badge.hard{background:#d9c8ff}.badge.hard.off{background:var(--panel2)}
+@media(max-width:340px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.beam{top:50%}.confetti{display:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><h1>Nimbo<span> Scan</span></h1><span class="chip" id="rank">Sky Rookie</span></header>
+<div class="box lvl" id="lvl"></div>
+<div class="buddy" id="buddy"><button type="button" id="nimbo" aria-label="Poke Nimbo"></button><div class="bubble" id="say"></div></div>
+<main id="view" class="stack" aria-live="polite"></main>
+</div>
+<nav><div><button data-tab="scan">Scan</button><button data-tab="pedia">Pedia</button><button data-tab="zap">Lightning</button><button data-tab="log">Sky Log</button><button data-tab="badges">Badges</button></div></nav>
+<script>
+const GROUPS={G:"Main genus",S:"Species",V:"Variety",F:"Feature",X:"Special origin",H:"High atmosphere",O:"Sky light (not a cloud)",T:"Tornadoes and whirls",E:"Sky extras (not clouds)",L:"Lightning and electric sky"};
+const RAW=[
+["cirrus","Cirrus","G",45,"cirrus","High, thin, white hair-like strands or streaks of ice","Often fair for now. If it thickens and spreads across the sky, a front may bring rain within about a day.","Cirrus is made of ice crystals. Its falling streaks have earned the nickname mares' tails."],
+["cirrocumulus","Cirrocumulus","G",8,"cc","High sheet of tiny white grains or ripples, each narrower than a finger held at arm's length, no shading","Usually brief and fair, but it shows moisture and unsteady air high up. Watch for further change.","A rippled field of it is one version of the so-called mackerel sky."],
+["cirrostratus","Cirrostratus","G",18,"veil","Thin high whitish veil covering the sky, sun still casts shadows, may show a halo","If it follows cirrus and keeps thickening, rain or snow may arrive in 12 to 24 hours.","It can be so thin that a halo around the sun is the only sign it is there."],
+["altocumulus","Altocumulus","G",35,"ac","Mid-level patches of rounded lumps or rolls, each about one to three fingers wide at arm's length, often shaded","Mostly dry. On a humid warm morning it can hint at storms later.","Altocumulus is one of the most varied clouds, with many species and varieties."],
+["altostratus","Altostratus","G",20,"as","Grey or bluish mid-level sheet, sun looks dim as through frosted glass, no halo","Often thickens ahead of steady, widespread rain or snow.","Seen through altostratus, the sun usually casts no sharp shadow."],
+["nimbostratus","Nimbostratus","G",12,"ns","Thick dark grey featureless layer with continuous rain or snow","Steady precipitation now, often lasting hours.","It is thick enough to hide the sun completely."],
+["stratocumulus","Stratocumulus","G",40,"sc","Low grey-white clumps or rolls, each larger than a fist at arm's length, often with gaps","Generally dry or light drizzle. Settled, dull conditions are common.","It is the most widespread cloud type on Earth by area covered, especially over oceans."],
+["stratus","Stratus","G",25,"st","Low, flat, uniform grey layer, may hide hilltops","Gloomy and calm, sometimes drizzle. Morning stratus often burns off.","Fog is essentially stratus resting on the ground."],
+["cumulus","Cumulus","G",55,"cu","Detached puffy heaps with flat bases and sharp bright outlines","Small ones mean fair weather. If they grow tall quickly, showers may follow.","A small cumulus can hold hundreds of tonnes of water spread through tiny droplets."],
+["cumulonimbus","Cumulonimbus","G",7,"cb","Huge towering storm cloud with fibrous or anvil top, dark base, rain or lightning","Thunderstorm: heavy rain, lightning, gusts and possible hail. Go indoors.","Its top can climb above 12 km, higher than most airliners cruise."],
+["fibratus","Fibratus","S",30,"cirrus","Nearly straight or gently curved separate filaments without hooks (cirrus or cirrostratus)","Usually fair. Thickening over hours can signal a change.","The name comes from the Latin for fibrous."],
+["uncinus","Uncinus","S",7,"uncinus","Cirrus shaped like commas with hooked or tufted ends","Can run ahead of an approaching front, especially if increasing.","Hooks form as ice crystals fall into winds of a different speed."],
+["spissatus","Spissatus","S",9,"spiss","Dense cirrus, thick enough to look grey against the sun","Often left over from a thunderstorm anvil. Check for storms nearby.","Spissatus is Latin for thickened."],
+["castellanus","Castellanus","S",2,"castle","Row of small turrets rising from a common base, like castle battlements","Mid-level air is unstable. Thunderstorms are possible later the same day.","Forecasters treat morning altocumulus castellanus as a useful storm clue."],
+["floccus","Floccus","S",4,"floccus","Small separate woolly tufts with ragged bottoms, often trailing streaks","Unstable air aloft. Showers or storms may develop.","Floccus means a tuft of wool."],
+["stratiformis","Stratiformis","S",25,"sc","Altocumulus, stratocumulus or cirrocumulus spread in a wide horizontal sheet","Usually little change in the short term.","It is the most common species of both altocumulus and stratocumulus."],
+["nebulosus","Nebulosus","S",14,"st","Hazy veil or layer with no visible detail (stratus or cirrostratus)","Quiet conditions. A thickening high veil can come before rain.","Nebulosus means misty or foggy."],
+["lenticularis","Lenticular Cloud","S",.6,"lens","Smooth lens or saucer shapes, often stacked, near hills or mountains, staying in place","Strong winds aloft and mountain waves. Expect turbulence, sometimes a coming change.","They can hover in one spot while air rushes through them, and are often reported as UFOs."],
+["fractus","Fractus","S",20,"fractus","Small ragged torn shreds of cumulus or stratus","Windy, changing air. Under dark clouds it often accompanies rain.","Fractus clouds can change shape noticeably within a minute."],
+["humilis","Cumulus Humilis","S",35,"humilis","Small flattened cumulus, wider than tall","Fair weather with limited upward motion.","Humilis means humble or low-lying."],
+["mediocris","Cumulus Mediocris","S",25,"cu","Medium cumulus about as tall as wide with small bumps on top","Mostly dry. Keep an eye out for further growth.","It is the middle stage between fair-weather and towering cumulus."],
+["congestus","Cumulus Congestus","S",10,"tower","Tall crowded cauliflower tower with sharp outline, no anvil or ice fibres","Showers likely nearby and it may become a thunderstorm.","Pilots often call it towering cumulus."],
+["volutus","Roll Cloud (Volutus)","S",.15,"roll","Long horizontal tube-shaped cloud detached from any parent cloud, appearing to roll","A gust front or atmospheric wave is passing. Expect a sudden wind shift.","It was added to the International Cloud Atlas as a new species in 2017."],
+["calvus","Cumulonimbus Calvus","S",4,"calvus","Storm tower whose top is losing sharp outline but has no fibres or anvil","A storm is forming. Heavy showers and lightning possible soon.","Calvus means bald."],
+["capillatus","Cumulonimbus Capillatus","S",4,"cb","Storm cloud with a clearly fibrous, streaky icy top","Mature thunderstorm. Heavy rain, lightning, hail possible. Take shelter.","Capillatus means having hair, for its icy strands."],
+["intortus","Intortus","V",4,"tangle","Cirrus with irregularly tangled filaments","Shows changeable winds aloft. Not a strong forecast sign alone.","This variety applies to cirrus."],
+["vertebratus","Vertebratus","V",.8,"spine","Cirrus arranged like a spine, ribs or fish skeleton","Winds aloft are active. Watch for thickening cloud.","It really can look like a fossil fish in the sky."],
+["undulatus","Undulatus","V",10,"waves","Sheet or patches arranged in parallel waves","Wind speed or direction changes with height.","The ripples mark waves in the air that you could not otherwise see."],
+["radiatus","Radiatus","V",5,"radiatus","Parallel bands that seem to converge toward the horizon","Strong, organised winds. High bands may precede a front.","The convergence is perspective, the same effect as railway tracks."],
+["lacunosus","Lacunosus","V",.5,"lacuna","Thin layer with regular round holes forming a net or honeycomb","Sinking and rising air in cells. The layer is often breaking up.","It tends to be short-lived, so a photo is a good catch."],
+["duplicatus","Duplicatus","V",3,"dup","Two or more layers at slightly different heights","Layered moisture aloft, sometimes ahead of a front.","The layers are easiest to see near sunrise or sunset."],
+["translucidus","Translucidus","V",20,"translu","Layer thin enough to show where the sun or moon is","Little immediate change unless it thickens.","The name means letting light through."],
+["perlucidus","Perlucidus","V",14,"perlu","Layer with clear gaps showing blue sky or higher cloud","Usually dry.","Perlucidus describes the gaps between the cloud pieces."],
+["opacus","Opacus","V",20,"opacus","Layer thick enough to hide the sun or moon completely","Dull skies. Precipitation is possible if it keeps thickening.","It is the opposite of translucidus."],
+["incus","Anvil (Incus)","F",3,"cb","Flat spreading anvil-shaped top on a cumulonimbus","Powerful mature storm. Lightning can strike well away from the rain.","The top spreads out when rising air hits a stable layer, often the tropopause."],
+["mamma","Mammatus","F",.4,"mamma","Hanging rounded pouches under a cloud","Often linked with strong thunderstorms, nearby or departing. Stay alert.","Mamma is Latin for udder or breast. The pouches form in sinking air."],
+["virga","Virga","F",8,"virga","Streaks of rain or snow hanging from a cloud that evaporate before reaching ground","Dry air below. Sudden gusts are possible.","It is rain that never arrives."],
+["praecipitatio","Praecipitatio","F",15,"rain","Rain, snow or hail falling from a cloud and reaching the ground","It is precipitating there now, and may reach you.","You can often see distant rain shafts many kilometres away."],
+["arcus","Shelf Cloud (Arcus)","F",.5,"shelf","Low horizontal wedge attached to the front of a storm cloud","Gust front arriving: sudden strong wind and heavy rain within minutes. Take shelter.","Unlike a roll cloud, a shelf cloud stays attached to its storm."],
+["tuba","Funnel Cloud (Tuba)","F",.1,"funnel","Cone or column hanging from a cloud, not touching ground or water","Dangerous rotation. A tornado may form. Seek sturdy shelter now and follow official warnings.","If it reaches the ground it is a tornado."],
+["waterspout","Waterspout","F",.08,"spout","Rotating column connecting a cloud to a water surface","Dangerous to boats and shores. Move away and seek shelter.","Many waterspouts form under growing cumulus without a severe storm."],
+["asperitas","Asperitas","F",.05,"asper","Chaotic dramatic wavy underside, like a rough sea seen from below","Looks fierce but often passes without a storm. Check the radar.","Added to the Cloud Atlas in 2017 after sky watchers campaigned for it."],
+["fluctus","Kelvin-Helmholtz (Fluctus)","F",.03,"kh","Row of curling breaking-wave shapes on a cloud top","Strong wind shear, a sign of turbulence.","The curls often vanish within a minute or two."],
+["cavum","Fallstreak Hole (Cavum)","F",.08,"hole","Large circular or oval hole in a thin cloud layer, often with wispy ice inside","Not a storm sign. It shows supercooled droplets suddenly freezing.","Aircraft passing through the layer often trigger it."],
+["murus","Wall Cloud (Murus)","F",.15,"wall","Localised lowering beneath a storm cloud base","Severe storm. If it rotates, a tornado may follow. Seek shelter now.","Storm spotters watch wall clouds closely for rotation."],
+["cauda","Tail Cloud (Cauda)","F",.05,"tail","Horizontal tail-like cloud extending from a wall cloud toward the rain","Severe storm in progress. Seek shelter.","Its droplets stream inward toward the wall cloud."],
+["pileus","Pileus Cap","F",.6,"pileus","Smooth thin cap sitting over the top of a growing cumulus tower","The tower below is rising fast. A storm may develop.","A pileus can form and disappear within minutes."],
+["velum","Velum","F",.5,"velum","Wide thin veil that cumulus towers poke through","Moist stable layer near active convection. Showers are possible.","Velum means sail or awning."],
+["pannus","Pannus","F",8,"pannus","Dark ragged shreds below a rain cloud","Rain is falling or about to.","Pilots sometimes call these scud."],
+["flumen","Beaver's Tail (Flumen)","F",.04,"flumen","Broad flat inflow band feeding into a supercell storm","Severe thunderstorm nearby. Take shelter.","Its wide shape earned the nickname beaver's tail."],
+["supercell","Supercell Storm","F",.2,"supercell","Massive rotating storm with banded, spinning structure","Extreme danger: large hail, violent wind, possible tornado. Shelter now.","A supercell has a long-lived rotating updraft called a mesocyclone."],
+["morningglory","Morning Glory","F",.005,"glory3","Enormously long low roll cloud or series of rolls advancing at dawn","Sudden wind surge passing, usually without rain.","Northern Australia's Gulf of Carpentaria is famous for it, mostly in September and October."],
+["pyrocu","Fire Cumulus (Flammagenitus)","X",.2,"pyrocu","Cumulus growing above the smoke of a wildfire or eruption","An intense heat source is below. Fire behaviour may turn erratic. Follow emergency advice.","It is commonly called pyrocumulus."],
+["pyrocb","Fiery Cumulonimbus","X",.01,"pyrocb","Thunderstorm tower born from wildfire or volcanic heat, brown-grey smoky base","Extreme fire danger: erratic winds and lightning that can start new fires. Evacuate if told to.","Cumulonimbus flammagenitus can inject smoke into the stratosphere."],
+["contrail","Contrail (Homogenitus)","X",45,"contrail","Straight line cloud behind an aircraft","Short trails suggest dry air aloft. Long spreading ones show moist air, sometimes ahead of a front.","Water vapour from engines freezes into ice crystals."],
+["homomutatus","Spread Contrail (Homomutatus)","X",8,"homo","Old contrails widened into cirrus-like bands","Moist air aloft. Watch for further cloud.","These began as aircraft trails and now look almost natural."],
+["industrial","Industrial Cumulus","X",3,"factory","Cumulus rising from cooling towers or chimneys","Reflects local heat and moisture more than coming weather.","This is a human-made form of homogenitus."],
+["silva","Forest Cloud (Silvagenitus)","X",2,"forest","Low ragged cloud rising from a forest","Very humid air, often after rain.","Trees release the moisture that helps build it."],
+["cataracta","Waterfall Cloud (Cataractagenitus)","X",.3,"falls","Cloud formed from spray at a large waterfall","A local effect with no forecast meaning.","Falling water drags air down, and moist air rises to replace it."],
+["banner","Banner Cloud","X",.1,"banner","Cloud streaming like a flag from the sheltered side of a sharp peak","Strong wind at summit level.","The Matterhorn is a celebrated place to see one."],
+["cap","Mountain Cap Cloud","X",1,"cap","Stationary cloud covering a mountain summit","Moist wind over the peak. Rain or poor visibility up high is possible.","It constantly forms on the windward side and evaporates on the other."],
+["fog","Fog","X",10,"fog","Cloud at ground level cutting visibility below 1 km","Calm, damp conditions. Drive carefully.","Weather services call it mist when visibility is 1 km or more."],
+["rocket","Rocket Exhaust Cloud","X",.02,"rocket","Twisted or glowing trail left by a rocket launch","No weather meaning.","High winds can bend the trail into zigzags, sometimes lit by the sun after dusk."],
+["ash","Volcanic Ash Plume","X",.02,"ash","Dense dark column rising from a volcano","Hazard: ashfall. Stay indoors, protect your lungs and follow official alerts.","Big plumes can produce their own lightning."],
+["noctilucent","Noctilucent Cloud","H",.08,"nocti","Electric blue-white ripples glowing in deep twilight, usually seen from high latitudes","No ground weather meaning.","At about 76 to 85 km up, these are the highest clouds in Earth's atmosphere."],
+["nacreous","Nacreous Cloud","H",.02,"nacre","Mother-of-pearl colours in a high smooth cloud near twilight in polar winter","Shows an extremely cold stratosphere, not surface weather.","It forms roughly 15 to 30 km up and takes part in ozone destruction chemistry."],
+["psc","Nitric Acid Polar Cloud","H",.01,"psc","Faint thin yellowish or whitish polar stratospheric veil without strong pearl colours","No surface weather meaning.","These polar stratospheric clouds contain nitric acid and water."],
+["rainbow","Rainbow","O",4,"rainbow","Coloured arc opposite the sun in rain or spray","Sun behind you and rain in front. The shower may be moving away or arriving.","The main bow has a radius of about 42 degrees, with red on the outside."],
+["doublebow","Double Rainbow","O",1,"double","Two coloured arcs, the outer fainter with reversed colours","Same as a rainbow: showers with bright sunshine.","The darker sky between the bows is called Alexander's band."],
+["fogbow","Fogbow","O",.1,"fogbow","Broad white arc in mist opposite the sun","Fog is present and sunlight is breaking through, often a sign it will clear.","Its droplets are so small that the colours overlap into white."],
+["halo","22° Halo","O",3,"halo","Ring around the sun or moon, about a hand span in radius","High ice cloud. Rain may follow if the cloud keeps thickening.","Hexagonal ice crystals bend the light to make the ring."],
+["sundog","Sun Dog","O",2,"sundog","Bright coloured spots left or right of the sun","Ice crystals in high cloud, sometimes ahead of a front.","The scientific name is parhelion."],
+["cha","Circumhorizontal Arc","O",.15,"cha","Flat rainbow-like band far below a high sun, in thin ice cloud","High ice cloud present. Little forecast value alone.","It needs the sun higher than about 58 degrees."],
+["cza","Circumzenithal Arc","O",.4,"cza","Upside-down rainbow arc high overhead, above a low sun","High ice cloud present.","People call it a smile in the sky."],
+["irid","Cloud Iridescence","O",1,"irid","Pastel pink and green patches in thin cloud near the sun","Thin new cloud with very even droplets.","The colours come from diffraction of light by tiny droplets or crystals."],
+["corona","Corona","O",3,"corona","Small coloured disc and rings hugging the sun or moon","Thin water cloud. If the rings shrink, droplets are growing and rain may come.","Smaller droplets make larger rings."],
+["gloryo","Glory","O",.1,"gloryo","Coloured rings around your shadow or an aircraft shadow on cloud","No forecast meaning.","Air passengers can spot it around the plane's shadow."],
+["crepuscular","Crepuscular Rays","O",6,"rays","Sunbeams fanning out from behind cloud","Broken cloud and haze. No strong forecast meaning.","The rays are nearly parallel. Perspective makes them fan out."],
+["pillar","Light Pillar","O",.1,"pillar","Vertical column of light above or below the sun or a lamp in freezing air","Very cold air with floating ice crystals.","Flat ice crystals act like millions of tiny mirrors."],
+["wedge","Wedge Tornado","T",.01,"wedge","Very wide dark tornado from storm base to ground, looking at least as wide as it is tall","Extreme danger. Take shelter now on the lowest floor in an interior room and follow official warnings.","The widest on record, near El Reno, Oklahoma in 2013, was about 4.2 km across."],
+["stovepipe","Stovepipe Tornado","T",.015,"stovepipe","Tall tornado with nearly straight parallel sides, like a pipe, touching ground","Extreme danger. Take shelter immediately.","Shape alone does not reveal strength. Tornadoes are rated from the damage and wind evidence."],
+["cone","Cone Tornado","T",.03,"cone","Tornado wide at the cloud base and narrowing to the ground","Extreme danger. Take shelter immediately.","This is the classic tornado shape and it can change within minutes."],
+["rope","Rope Tornado","T",.03,"rope","Thin, long, twisting tornado like a rope","Still dangerous. Stay sheltered until warnings end.","Many tornadoes take a rope shape as they weaken."],
+["trunk","Elephant Trunk Tornado","T",.01,"trunk","Curved tapering tornado bending like an elephant trunk","Extreme danger. Take shelter immediately.","Elephant trunk is a storm spotters' nickname for the curved shape."],
+["multivortex","Multiple-Vortex Tornado","T",.005,"multi","Several small spinning columns circling within or as one tornado at ground level","Extreme danger with sharply uneven winds. Take shelter now.","The small vortices can leave one house wrecked and a neighbour far less damaged."],
+["satellite","Satellite Tornado","T",.002,"satellite","Small separate tornado beside a much larger one","Extreme danger from more than one tornado. Shelter now.","A satellite tornado can orbit its larger companion."],
+["landspout","Landspout","T",.05,"landspout","Narrow dusty tornado on land under a growing cloud, without a rotating supercell","A real tornado. Move to sturdy shelter.","The name was coined by analogy with the waterspout."],
+["gustnado","Gustnado","T",.05,"gustnado","Short-lived ground-level swirl of dust or debris along a storm gust front, not joined to the cloud","Strong sudden winds. Get indoors.","Despite the name, it is usually not counted as a tornado."],
+["firewhirl","Fire Whirl","T",.02,"firewhirl","Spinning column of flame or smoke over a fire","Severe fire danger. Move away and follow emergency orders.","A fire-generated vortex in California's 2018 Carr Fire reached tornado strength."],
+["dustdevil","Dust Devil","T",2,"dustdevil","Small whirling column of dust under a clear or fair sky on hot ground","Hot dry unstable air near the ground. Keep clear of flying grit. It is not a tornado.","Dust devils have also been photographed on Mars."],
+["steamdevil","Steam Devil","T",.02,"steamdevil","Thin swirling column of steam over water in very cold air","Very cold air over warmer water. It is not a tornado.","They are often seen with steam fog on large lakes in winter."],
+["plane","Aeroplane","E",70,"plane","Fixed-wing aircraft in the sky","No weather meaning by itself.","The trail behind a high plane depends on how cold and humid the air is."],
+["helicopter","Helicopter","E",15,"heli","Rotorcraft in the sky","No weather meaning.","A helicopter can hover because its spinning blades act as moving wings."],
+["bird","Bird in Flight","E",80,"bird","One or a few birds flying","No reliable forecast meaning.","Soaring birds ride rising warm air, the same thermals that build cumulus."],
+["flock","Bird Flock","E",30,"flock","Group of many birds flying together","No reliable forecast meaning.","Flocking helps birds watch for predators."],
+["vformation","V Formation","E",5,"vform","Birds flying in a V or angled line","Often seen during migration.","Following birds can save energy in the upwash from the bird ahead."],
+["murmuration","Starling Murmuration","E",.3,"murmur","Huge dense swirling cloud of small birds","No forecast meaning.","Each starling mainly tracks its few nearest neighbours."],
+["balloon","Hot Air Balloon","E",1,"balloon","Hot air balloon","Balloonists fly in light winds, so conditions are probably calm.","The first crewed hot air balloon flight was in Paris in 1783."],
+["paraglider","Paraglider or Parachute","E",1,"para","Canopy with a person beneath","Flyable weather where the pilot is.","Paraglider pilots use thermals marked by cumulus."],
+["kite","Kite","E",4,"kite","Kite on a line","There is a usable breeze.","Kites have carried weather instruments aloft."],
+["drone","Drone","E",3,"drone","Small multirotor aircraft","No weather meaning.","Weather researchers use drones to sample low air."],
+["moon","Daytime or Night Moon","E",35,"moon","The moon visible in the sky","A ring or corona around it points to thin cloud.","The moon is above the horizon in daylight about as often as at night."],
+["lightning","Lightning (type unclear)","L",2,"lightning","Visible lightning whose type cannot be told","Thunderstorm. Go indoors and wait 30 minutes after the last thunder.","Lightning heats the air in its channel far hotter than the surface of the sun."],
+["cg","Cloud-to-Ground","L",1.8,"cg","Bright channel from cloud to ground, often forked, where polarity cannot be judged","Active thunderstorm striking the ground. Get indoors now.","A return stroke travelling up the channel makes the brightest flash."],
+["negcg","Negative Cloud-to-Ground","L",1.5,"negcg","Ground strike with many downward branches below the storm base (polarity only inferred)","Take shelter immediately.","It lowers negative charge to the ground and is the most common kind of ground strike."],
+["poscg","Positive Cloud-to-Ground","L",.2,"poscg","Single thick, little-branched strike from the upper storm or anvil, often away from rain (polarity only inferred)","Especially dangerous. It can strike outside the main storm. Stay indoors.","It often carries stronger and longer-lasting current than a negative strike, so it can start fires."],
+["ic","Intracloud","L",2.5,"ic","Flash inside a single cloud, lighting it from within with little visible channel","A thunderstorm is active and ground strikes can follow. Head indoors.","Most lightning never touches the ground."],
+["cc","Cloud-to-Cloud (Intercloud)","L",1,"zcc","Visible channel jumping between two separate clouds","Active storm. Head indoors.","It links charge regions in different clouds."],
+["ca","Cloud-to-Air","L",.4,"ca","Channel leaving a cloud and ending in clear air","Active storm. Head indoors.","The visible branches fade out without reaching the ground."],
+["upward","Upward (Ground-to-Cloud)","L",.08,"upward","Starts at a tall tower or building, branches spreading upward","Storm overhead. Stay away from tall objects.","Tall structures and rockets can trigger it."],
+["bfb","Bolt from the Blue","L",.1,"bfb","Strike leaving the side of a storm and hitting ground under clear sky","Lightning can reach you before the storm does. Shelter when you hear thunder.","It can strike about 10 km from its storm."],
+["crawler","Spider Lightning (Anvil Crawler)","L",.15,"crawler","Long horizontal many-branched flashes crawling along the cloud underside","Large charged cloud overhead. Stay indoors.","The longest flash on record stretched 829 km over the central United States in 2017."],
+["sheet","Sheet Lightning","L",3,"sheet","Broad glow lighting a whole cloud, no channel visible","A storm is active. Be ready to shelter.","It is intracloud lightning hidden by the cloud."],
+["heat","Heat Lightning","L",1.5,"heat","Faint distant flashes near the horizon at night","The storm is far away. Watch which way it moves.","It is ordinary lightning too far away for its thunder to be heard."],
+["ribbon","Ribbon Lightning","L",.02,"ribbon","Several parallel copies of one channel side by side","Active storm with wind. Take shelter.","Wind shifts the channel between successive strokes."],
+["bead","Bead Lightning","L",.005,"bead","Channel breaking into a string of glowing dots as it fades","Active storm. Take shelter.","It lasts only a moment, so photos are very unusual."],
+["ball","Ball Lightning","L",.001,"ball","Floating glowing sphere seen during a thunderstorm","Keep away and stay safely indoors.","Scientists still debate how it forms."],
+["volcanic","Volcanic Lightning","L",.005,"volclight","Lightning inside a volcanic ash plume","Eruption hazard. Follow official orders.","Colliding ash particles help build the electric charge."],
+["sprite","Red Sprite","L",.005,"sprite","Faint red jellyfish or carrot shapes high above a distant night storm","A powerful storm lies below.","Sprites often follow strong positive ground strokes."],
+["bluejet","Blue Jet","L",.001,"bluejet","Narrow blue cone shooting up from a cloud top","A very active storm lies below.","It lasts only a fraction of a second."],
+["gjet","Gigantic Jet","L",.0005,"gjet","Huge jet from a cloud top reaching toward the upper atmosphere","A very active storm lies below.","It connects a storm top with the ionosphere."],
+["elve","ELVES","L",.0008,"elve","Enormous expanding red ring or disk very high above a storm","Strong lightning is occurring below.","It lasts less than a thousandth of a second."],
+["stelmo","St. Elmo's Fire","L",.003,"stelmo","Blue-violet glow on masts, wingtips or pointed objects in a storm","Strong electric field. A strike may be close. Get to safety.","It is a corona discharge, a cousin of lightning. Sailors named it long ago."]
+];
+const CLOUDS=RAW.map(r=>({id:r[0],name:r[1],g:r[2],p:r[3],art:r[4],look:r[5],wx:r[6],fact:r[7]}));
+const DANGER=new Set("cumulonimbus capillatus calvus incus arcus tuba waterspout murus cauda flumen supercell pyrocu pyrocb ash mamma wedge stovepipe cone rope trunk multivortex satellite landspout gustnado firewhirl lightning cg negcg poscg ic cc ca upward bfb crawler sheet ribbon bead ball volcanic".split(" "));
+const R_="10,000 to 33,000 K";
+const ZAP={lightning:["about 28,000 K","Angry Roarer","Cannot be told"],cg:["about 28,000 K","Strong Slammer","Cannot be confirmed from a photo. Most ground strikes are negative."],negcg:["about 28,000 K","Strong Slammer","Negative (inferred)"],poscg:["about 30,000 K","Wild House Shaker","Positive (inferred)"],ic:["about 20,000 K","Gentle Flicker","Mixed, inside the cloud"],cc:["about 24,000 K","Angry Roarer","Between opposite charges"],ca:["about 22,000 K","Angry Roarer","Varies"],upward:["about 25,000 K","Angry Roarer","Either"],bfb:["about 30,000 K","Wild House Shaker","Either, cannot be told"],crawler:["about 25,000 K","Wild House Shaker","Often linked with positive strikes"],sheet:["about 20,000 K","Gentle Flicker","Inside the cloud"],heat:[R_,"Silent Ghost","Too distant to tell"],ribbon:["about 28,000 K","Strong Slammer","Cannot be told"],bead:["Unknown while beading","Strong Slammer","Cannot be told"],ball:["Unknown","Silent Ghost","Unknown"],volcanic:[R_,"Wild House Shaker","Varies"],sprite:["Cold glow, far cooler than a bolt","Silent Ghost","Not a bolt"],bluejet:["Not established","Silent Ghost","Upward discharge"],gjet:["Not established","Silent Ghost","Upward discharge"],elve:["Cold glow","Silent Ghost","Not a bolt"],stelmo:["Cold glow","Silent Ghost","Corona discharge"]};
+const CLASSES=[["Silent Ghost","Distant or cold glows"],["Gentle Flicker","Hidden in-cloud flashes"],["Strong Slammer","Classic ground strikes"],["Angry Roarer","Big branching sky bolts"],["Wild House Shaker","The most far-reaching or powerful"]];
+
+let artN=0;
+function art(kind,face=true){
+  const u='a'+(++artN),O='#1b1446';let k=0;
+  const C=(c,e='')=>c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" ${e}/>`).join('');
+  const P=(c,f='#fff',fl,s='#b9d4ff')=>{const id=u+'c'+(++k),cl=fl?`<clipPath id="${id}"><rect x="-50" y="-50" width="500" height="${fl+50}"/></clipPath>`:'',xs=c.map(v=>v[0]);return `${cl}<g ${fl?`clip-path="url(#${id})"`:''}>${C(c,`fill="${O}" stroke="${O}" stroke-width="9"`)}${C(c,`fill="${s}"`)}${C(c.map(([x,y,r])=>[x-r*.06,y-r*.14,r*.86]),`fill="${f}"`)}</g>`+(fl?`<path d="M${Math.min(...xs)-12} ${fl}H${Math.max(...xs)+12}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`:'')};
+  const H=(x,y,s,f,sh)=>P([[x-50*s,y,28*s],[x-18*s,y-24*s,38*s],[x+22*s,y-14*s,34*s],[x+52*s,y+2*s,24*s],[x,y+4*s,34*s]],f,y+20*s,sh);
+  const B=(x,y,rx,ry,f='#fff',e='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${O}" stroke-width="4" ${e}/>`;
+  const L=(d,c='#fff',w=7,e='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+  const S=(d,f,e='')=>`<path d="${d}" fill="${f}" stroke="${O}" stroke-width="4.5" stroke-linejoin="round" ${e}/>`;
+  const E=(x,y,m='happy')=>!face?'':`<g><circle cx="${x-17}" cy="${y}" r="6" fill="${O}"/><circle cx="${x+17}" cy="${y}" r="6" fill="${O}"/><circle cx="${x-15}" cy="${y-2}" r="2" fill="#fff"/><circle cx="${x+19}" cy="${y-2}" r="2" fill="#fff"/>${m=='mad'?L(`M${x-28} ${y-15}L${x-9} ${y-8}M${x+28} ${y-15}L${x+9} ${y-8}`,O,4)+L(`M${x-9} ${y+17}Q${x} ${y+8} ${x+9} ${y+17}`,O,4):L(`M${x-9} ${y+9}Q${x} ${y+19} ${x+9} ${y+9}`,O,4)}<ellipse cx="${x-29}" cy="${y+9}" rx="6" ry="3.5" fill="#ff7fb0" opacity=".75"/><ellipse cx="${x+29}" cy="${y+9}" rx="6" ry="3.5" fill="#ff7fb0" opacity=".75"/></g>`;
+  const sun=(x,y,r=30)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd84a" stroke="${O}" stroke-width="4"/>`;
+  const gnd=(c='#3ecf8e')=>S('M-10 232Q80 208 180 232T410 224V270H-10Z',c);
+  const rn=(x,y,w,h,c='#4fd8ff')=>{let s='';for(let i=0;i<w;i+=22)s+=L(`M${x+i} ${y+(i%3)*5}l-9 ${h*.4}M${x+i+7} ${y+h*.55}l-9 ${h*.35}`,c,4);return s};
+  const blt=(x,y)=>S(`M${x} ${y}l-22 36h15l-10 34 34-46h-16l13-24z`,'#ffe14d');
+  const bow=(cx,cy,r,w,rev,op=1)=>{let c=['#ff4d6d','#ff9f43','#ffe14d','#4ade80','#38bdf8','#6366f1','#a855f7'];if(rev)c=c.reverse();return c.map((k,i)=>L(`M${cx-(r-i*w)} ${cy}A${r-i*w} ${r-i*w} 0 0 1 ${cx+(r-i*w)} ${cy}`,k,w+.6,`opacity="${op}" style="stroke-linecap:butt"`)).join('')};
+  const cbS=(f,sh,top)=>P([[200,175,50],[145,180,36],[258,178,40],[190,125,45],[232,128,34],[205,90,36]],f,205,sh)+(top?S('M78 72Q95 38 165 40Q210 14 265 38Q335 38 358 62Q300 66 262 80Q235 98 200 90Q158 100 138 78Z',f)+L('M100 62h55M255 54h62',sh,5):'');
+  const stp=f=>S('M-10 70Q50 52 110 70T230 68T330 70T410 64V158Q340 178 270 160T140 164T-10 160Z',f);
+  const grd=(rows,cols,r,x0,y0,dx,dy,f='#fff')=>{let s='';for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=x0+i*dx+(j%2)*dx/2,y=y0+j*dy;s+=r<10?B(x,y,r*1.3,r,f):P([[x-r*.7,y,r*.75],[x,y-r*.35,r],[x+r*.8,y+2,r*.7]],f)}return s};
+  const hks=h=>[[60,70],[160,52],[245,95],[100,140],[220,170]].map(([x,y])=>L(h?`M${x} ${y+38}Q${x+60} ${y+30} ${x+90} ${y}q14-14 20 0q2 12-12 10`:`M${x-30} ${y+30}Q${x+50} ${y+4} ${x+135} ${y}`,O,12)+L(h?`M${x} ${y+38}Q${x+60} ${y+30} ${x+90} ${y}q14-14 20 0q2 12-12 10`:`M${x-30} ${y+30}Q${x+50} ${y+4} ${x+135} ${y}`,'#fff',5)).join('');
+  let sky=['#2f8cff','#9fe8ff'],b='';
+  const dk=['#2b2763','#7470b8'],du=['#4b2a8f','#ff9d7a'],ni=['#070a2c','#1d4e89'],gy=['#6f86b5','#c4d3ea'];
+  switch(kind){
+    case 'cu':b=H(100,110,.6)+H(290,85,.7)+H(200,160,1.35)+E(200,150);break;
+    case 'humilis':b=H(90,100,.55)+H(310,130,.65)+P([[140,168,26],[175,155,33],[220,160,32],[258,170,24]],'#fff',182)+E(198,157)+gnd();break;
+    case 'fractus':sky=gy;b=[[90,80],[260,70],[180,140],[310,170],[80,185]].map(([x,y])=>P([[x-30,y+8,12],[x-10,y-4,22],[x+16,y+6,14],[x+36,y-2,9],[x+4,y+12,12]],'#e6ecf8')).join('')+E(176,138);break;
+    case 'tower':b=P([[200,200,48],[140,208,32],[262,206,36],[195,150,45],[235,128,30],[188,100,36],[212,62,30]],'#fff',225)+E(200,175)+gnd();break;
+    case 'calvus':sky=gy;b=cbS('#eef1fb','#9aa5d0')+P([[200,78,46],[170,92,30],[235,90,30]],'#eef1fb')+E(200,150)+rn(150,214,110,42);break;
+    case 'cb':sky=dk;b=cbS('#dfe2fa','#7a7fc0',true)+rn(130,214,150,44)+blt(285,175)+E(200,150,'mad');break;
+    case 'supercell':sky=['#12313d','#6aa88f'];b=[0,1,2,3].map(i=>B(200,60+i*34,175-i*32,24,['#c9d3ee','#a3afd8','#7e8abd','#5d679c'][i])).join('')+S('M150 178h100l-14 24h-70z','#454d80')+E(200,96,'mad')+rn(268,185,90,50)+blt(105,170)+gnd('#2e8062');break;
+    case 'pyrocu':case 'pyrocb':{const big=kind=='pyrocb';sky=['#3a1040','#ff7a2f'];b=(big?cbS('#c9a58f','#7d5560',true):P([[200,140,50],[150,155,34],[252,152,36],[205,100,34]],'#f2d6c2',172,'#b98874'))+P([[190,205,22],[220,190,18],[180,230,28],[225,225,24]],'#8a6470',null,'#574058')+gnd('#47243f')+[40,85,125,175,230,280,325,370].map((x,i)=>S(`M${x-18} 252q-8-24 12-38q-1 14 9 16q-4-22 12-34q-2 22 14 32q12 12 2 24z`,i%2?'#ff5a1f':'#ffb21f')).join('')+(big?blt(300,100):'')+E(200,big?150:130,'mad');break}
+    case 'cirrus':b=sun(340,50)+hks(false);break;case 'uncinus':b=hks(true);break;
+    case 'spiss':b=sun(250,90,36)+P([[150,130,30],[200,115,42],[255,130,30],[110,140,18]],'#e5e9f6')+L('M40 165Q120 150 170 140M240 120Q300 80 370 70M200 160Q270 160 350 140','#fff',9)+E(200,125);break;
+    case 'tangle':b=['M40 90C150 20 140 200 260 100S340 160 370 80','M30 150C120 220 190 30 270 150S350 90 380 170','M60 50C200 120 80 180 220 190S300 40 360 40'].map(d=>L(d,O,12)+L(d,'#fff',5)).join('');break;
+    case 'spine':{let d='M30 190Q200 140 370 60';b=L(d,O,13)+L(d,'#fff',6);for(let i=0;i<10;i++){const x=55+i*31,y=181-i*12.6,r=`M${x-18} ${y-46+i*2}Q${x+8} ${y-18} ${x} ${y}Q${x+14} ${y+20} ${x+24} ${y+46-i*2}`;b+=L(r,O,10)+L(r,'#fff',4)}break}
+    case 'cc':b=sun(345,45,24)+grd(6,11,7,30,55,34,30);break;case 'ac':b=grd(4,6,19,40,55,66,48)+E(238,103);break;
+    case 'sc':sky=gy;b=grd(3,4,40,55,65,100,62,'#eef2fc')+E(205,127)+gnd();break;case 'perlu':b=grd(3,5,28,40,65,80,64)+E(200,129);break;
+    case 'floccus':b=[[75,75],[200,60],[315,95],[130,150],[260,165]].map(([x,y])=>L(`M${x-12} ${y+20}q-8 25-30 34M${x+12} ${y+22}q-6 24-24 34`,'#fff',4)+P([[x-18,y+8,14],[x,y-2,21],[x+20,y+8,15]])).join('')+E(200,60);break;
+    case 'castle':b=P([[70,170,26],[120,172,28],[175,170,28],[230,172,28],[285,170,28],[330,174,22],[90,128,20],[90,150,24],[170,105,24],[172,138,28],[260,118,22],[258,145,26]],'#fff',188)+E(175,155);break;
+    case 'veil':case 'halo':b=`<rect width="400" height="260" fill="#fff" opacity=".28"/>`+(kind=='halo'?`<circle cx="200" cy="125" r="98" fill="none" stroke="#ffb28a" stroke-width="7"/><circle cx="200" cy="125" r="105" fill="none" stroke="#fff" stroke-width="7" opacity=".8"/>`:'')+sun(200,125,30)+L('M10 60q90-22 190 0t190-8M0 200q110-24 200 0t200-6','#fff',10,'opacity=".7"')+E(200,121)+gnd();break;
+    case 'as':sky=gy;b=`<circle cx="290" cy="80" r="34" fill="#fff3bd" opacity=".75"/>`+L('M-10 55Q100 40 200 60T410 50M-10 110Q120 130 220 105T410 115M-10 165Q90 150 210 170T410 160','#dbe3f4',26,'opacity=".8"')+E(160,105)+gnd();break;
+    case 'translu':sky=gy;b=sun(200,110,38)+`<g opacity=".72">${stp('#e8edfa')}</g>`+E(200,112);break;
+    case 'opacus':sky=gy;b=stp('#8590b8')+L('M40 105h80M190 135h120','#adb7da',8)+E(200,100);break;
+    case 'st':sky=gy;b=gnd('#51a886')+S('M-10 55H410V135Q360 155 300 138T180 142T70 138T-10 145Z','#dfe5f3')+E(200,95);break;
+    case 'ns':sky=dk;b=S('M-10 -10H410V130Q360 165 300 135Q250 170 190 140Q130 170 80 135Q40 160 -10 130Z','#8f95c4')+E(200,90,'mad')+rn(20,160,380,85);break;
+    case 'fog':sky=gy;b=gnd()+[60,120,220].map(x=>S(`M${x} 225v-50l-24 0 24-45 24 45h-24`,'#2f9e78')).join('')+L('M20 120h230M130 155h250M10 190h210M170 222h200','#f4f7ff',24,'opacity=".9"')+E(190,152);break;
+    case 'lens':sky=du;b=S('M-10 262L110 150L165 205L240 135L410 262Z','#33447f')+B(240,100,105,22)+B(240,70,82,19,'#ffe6f1')+B(240,43,52,14,'#fff')+B(80,95,52,13,'#ffe6f1')+E(240,95);break;
+    case 'roll':case 'glory3':sky=du;b=(kind=='glory3'?B(200,55,230,17,'#ffd9e4')+B(200,98,235,22,'#fff0f5'):'')+B(200,150,185,38,'#fff')+L('M55 135q18 15 0 32M105 128q22 22 0 44M300 128q22 22 0 44M345 135q18 15 0 32','#b9c4ee',5)+E(200,145)+gnd('#3b5a8c');break;
+    case 'shelf':sky=dk;b=S('M-10 -10H410V80H-10Z','#555c93')+S('M20 70Q200 40 390 70Q360 112 300 118Q200 150 100 120Q40 108 20 70Z','#c8cfee')+L('M60 90Q200 125 345 88M110 110Q200 140 290 108','#7c85bd',6)+E(200,80,'mad')+rn(60,160,290,70)+gnd('#2e7a68');break;
+    case 'wall':case 'tail':case 'funnel':case 'spout':{sky=dk;b=S('M-10 -10H410V90Q300 120 200 100T-10 95Z','#7f86ba');if(kind=='wall')b+=S('M125 92H285L270 158Q205 178 145 156Z','#656ca3')+E(205,122,'mad');if(kind=='tail')b+=S('M175 92H300L290 155Q235 170 190 150Z','#656ca3')+S('M195 122Q110 140 30 128Q100 165 210 155Z','#a9b0d8')+E(245,115,'mad')+rn(15,170,90,60);if(kind=='funnel'||kind=='spout')b+=S(`M145 88H265Q225 125 220 160Q215 190 ${kind=='spout'?'236 228H206Q190 190':'190 188Q196 165'} 182 145Q175 115 145 88Z`,'#dce1f7')+L('M180 115q20 10 45-2M190 145q14 7 28 0','#8c95c8',4)+E(205,65,'mad');b+=gnd(kind=='spout'?'#2487c9':'#2e7a68');break}
+    case 'mamma':sky=du;b=[[45,100,35],[120,110,42],[205,100,38],[285,112,43],[360,100,34],[80,155,26],[165,160,32],[248,163,28],[322,160,24]].map(([x,y,r])=>P([[x,y,r]],'#ffd0b5',null,'#c7799b')).join('')+S('M-10 -10H410V85Q300 105 200 88T-10 90Z','#c7799b')+E(205,100);break;
+    case 'asper':sky=dk;b=[4,3,2,1,0].map(i=>S(`M-10 -10H410V${50+i*34}Q340 ${100+i*30} 280 ${55+i*36}T150 ${65+i*35}T-10 ${55+i*33}Z`,['#444a80','#5e66a0','#7c85bd','#a3acda','#cdd4f2'][i])).join('')+E(200,165);break;
+    case 'kh':b=S('M-10 190'+[0,1,2,3,4].map(i=>{const x=i*84;return `Q${x+20} 175 ${x+30} 140C${x+45} 85 ${x+105} 90 ${x+95} 125C${x+90} 145 ${x+62} 135 ${x+70} 120C${x+45} 135 ${x+55} 185 ${x+74} 190`}).join('')+'L440 220H-10Z','#fff')+E(205,195)+gnd();break;
+    case 'hole':b=grd(6,9,16,15,30,48,42,'#eaf0ff')+B(200,130,108,68,'#2f8cff')+L('M160 115q35 5 55 50M190 105q35 10 48 45M215 110q20 8 25 26','#fff',7)+E(182,138);break;
+    case 'lacuna':{b=`<rect y="25" width="400" height="215" fill="#eef3ff"/>`;for(let j=0;j<3;j++)for(let i=0;i<5;i++)b+=B(40+i*78+(j%2)*36,60+j*70,29,25,'#4aa2ff');b+=E(196,95);break}
+    case 'waves':case 'radiatus':b=kind=='waves'?[55,100,145,190].map(y=>L(`M-10 ${y}q52-30 105 0t105 0t105 0t105 0`,O,30)+L(`M-10 ${y}q52-30 105 0t105 0t105 0t105 0`,'#fff',21)).join('')+E(200,96):[-130,20,170,260,380,520].map(x=>S(`M205 215L${x-22} -10H${x+28}Z`,'#fff')).join('')+gnd();break;
+    case 'dup':sky=du;b=B(165,85,150,22,'#ffd9e4')+B(245,145,145,27,'#fff')+B(150,200,105,15,'#ffc4a8')+E(245,141);break;
+    case 'virga':b=L('M135 135q-5 40-35 75M175 140q-5 40-35 65M215 140q-5 35-30 70M255 135q-5 35-35 60','#dff4ff',6,'stroke-dasharray="22 9" opacity=".85"')+H(200,110,1.35)+E(200,100)+gnd('#e5ad5c');break;
+    case 'rain':sky=gy;b=rn(110,150,190,85,'#136bd1')+H(200,115,1.5,'#dde3f5','#8e99c8')+E(200,105)+gnd();break;
+    case 'pannus':sky=dk;b=S('M-10 -10H410V85Q200 120 -10 85Z','#9097c6')+rn(40,120,340,100)+[[90,150],[210,170],[320,145]].map(([x,y])=>P([[x-32,y+6,12],[x-8,y-3,20],[x+20,y+5,15],[x+40,y,8]],'#686fa4',null,'#454b7d')).join('')+E(200,55);break;
+    case 'pileus':b=P([[200,220,50],[145,225,32],[258,225,36],[198,170,44],[200,122,34]],'#fff',240)+S('M115 85Q200 15 285 85Q200 55 115 85Z','#ffe6f1')+E(200,180);break;
+    case 'velum':b=P([[200,210,46],[150,218,30],[250,218,32],[200,160,40],[205,100,32]],'#fff',235)+B(200,140,180,13,'#eaf0ff','opacity=".92"')+E(200,185);break;
+    case 'flumen':sky=dk;b=cbS('#b9bfe6','#676ea6',true)+S('M-10 175Q90 140 200 165L200 205Q90 200 -10 215Z','#e0e5fb')+L('M20 190Q100 170 180 183','#8d96c9',5)+E(210,145,'mad')+gnd('#2e7a68');break;
+    case 'contrail':b=L('M20 230L290 80','#fff',13)+L('M40 150L200 40','#fff',6,'opacity=".7"')+S('M285 90L345 45Q362 37 356 55L315 105L318 130L305 135L296 110L275 102L270 88Z','#ffe14d')+H(90,70,.45)+E(80,66);break;
+    case 'homo':b=L('M0 200L390 40','#fff',34,'opacity=".75"')+L('M30 60L400 190','#fff',24,'opacity=".6"')+L('M80 180q30-5 55-25M220 120q35-5 55-30','#fff',7)+sun(340,215,20);break;
+    case 'factory':b=H(225,85,1.15)+P([[135,145,17],[160,125,23]])+S('M85 235Q115 190 105 155H165Q155 190 185 235Z','#aab6d8')+gnd()+E(225,75);break;
+    case 'forest':sky=gy;b=gnd()+[30,80,130,180,230,280,330,375].map((x,i)=>S(`M${x} ${150+i%3*14}l34 90h-68z`,i%2?'#1f8a68':'#2aa57a')).join('')+H(130,120,.7)+H(285,95,.85)+E(285,90);break;
+    case 'falls':b=S('M-10 90H140V270H-10Z','#52718c')+S('M290 100H410V270H290Z','#52718c')+S('M140 95H290V225H140Z','#7de3ff')+L('M170 100v110M210 100v120M255 100v105','#fff',6)+H(215,205,1.15)+E(215,196);break;
+    case 'banner':case 'cap':b=S('M40 262L180 80L215 120L235 105L350 262Z','#41538f')+(kind=='banner'?P([[190,88,15],[220,80,22],[258,86,27],[305,76,32],[345,92,20]])+E(285,76):P([[140,110,24],[178,85,36],[225,92,32],[262,115,22]],'#fff',130)+E(198,90))+gnd();break;
+    case 'rocket':sky=du;{const d='M80 240Q170 200 120 150T230 105T290 55';b=L(d,O,27)+L(d,'#fff',18)+S('M285 62Q305 15 345 15Q345 55 298 75Z','#ff4d6d')+`<circle cx="322" cy="37" r="9" fill="#7de3ff" stroke="${O}" stroke-width="4"/>`+gnd('#3b3f7a')}break;
+    case 'ash':sky=['#3a2148','#e8855a'];b=P([[200,175,24],[185,145,34],[225,120,40],[170,85,45],[240,65,48],[300,82,32],[115,75,28]],'#8d7f94',null,'#54475f')+S('M50 262L165 180H238L355 262Z','#4a2c3f')+L('M185 184l-12 40M215 184l15 52','#ff7a2f',8)+E(220,100,'mad');break;
+    case 'nocti':case 'nacre':case 'psc':{sky=kind=='nocti'?ni:['#141047','#d9667b'];for(let i=0;i<38;i++)b+=`<circle cx="${(i*97)%400}" cy="${(i*41)%130}" r="${i%3?1:2}" fill="#fff"/>`;if(kind=='nocti')b+=[85,110,135,158].map((y,i)=>L(`M${-10+i*15} ${y}q50-28 100-4t100-6t100 2t120-14`,i%2?'#c7f7ff':'#52d9ff',7-i%2*3)).join('');if(kind=='nacre')b+=[['#ff9ad5',80],['#ffe58a',100],['#8affd1',120],['#8ac7ff',140]].map(([c,y],i)=>S(`M${50+i*18} ${y}Q180 ${y-65} ${345-i*8} ${y+8}Q210 ${y-18} ${50+i*18} ${y}Z`,c)).join('')+E(195,90);if(kind=='psc')b+=L('M10 90q110-35 200-5t180-20M40 135q100-25 190 0t160-15','#f5e9b5',20,'opacity=".7"');b+=gnd('#141c3f');break}
+    case 'rainbow':b=bow(200,225,170,12)+H(55,205,.75)+H(345,205,.75)+E(55,198)+gnd();break;
+    case 'double':sky=['#355fb8','#9cc9f2'];b=bow(200,232,205,8,true,.65)+bow(200,232,128,10)+gnd()+rn(30,20,360,60,'#cfeaff');break;
+    case 'fogbow':sky=gy;b=L('M45 225A155 155 0 0 1 355 225','#fff',38,'opacity=".85"')+gnd('#6da894')+L('M20 215h150M240 235h140','#eef3ff',18);break;
+    case 'sundog':b=`<circle cx="200" cy="125" r="110" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>`+sun(200,125,34)+[90,310].map((x,i)=>B(x,125,17,25,'#fff')+`<ellipse cx="${x+(i?-8:8)}" cy="125" rx="8" ry="20" fill="#ff8a5c"/>`).join('')+E(200,121)+gnd();break;
+    case 'cha':b=sun(200,50,28)+[['#ff4d6d',0],['#ff9f43',1],['#ffe14d',2],['#4ade80',3],['#38bdf8',4],['#a855f7',5]].map(([c,i])=>L(`M35 ${160+i*9}Q200 ${172+i*9} 365 ${158+i*9}`,c,10)).join('')+E(200,46)+gnd();break;
+    case 'cza':sky=['#1f4fb8','#ffc999'];b=`<g transform="rotate(180 200 100)">${bow(200,125,100,7)}</g>`+sun(200,215,28)+E(200,211);break;
+    case 'irid':b=sun(315,55,28)+P([[120,145,40],[175,120,55],[240,140,45],[285,160,26],[80,165,26]],'#fff')+['#ff9ad5','#8affd1','#c9a6ff','#fff08a'].map((c,i)=>L(`M${95+i*14} ${130+i*17}q80-40 ${165-i*20} 0`,c,11,'opacity=".9"')).join('')+E(180,100);break;
+    case 'corona':case 'gloryo':sky=kind=='corona'?ni:gy;b=['#ff6b6b','#ffe14d','#4ade80','#60a5fa','#ffb199'].map((c,i)=>`<circle cx="200" cy="130" r="${105-i*14}" fill="none" stroke="${c}" stroke-width="10" opacity=".75"/>`).join('')+(kind=='corona'?sun(200,130,34)+E(200,126):S('M200 100l9 24 32 14v8l-32-7-3 20 10 8v6l-16-5-16 5v-6l10-8-3-20-32 7v-8l32-14z','#555c93')+H(65,222,.9)+H(335,222,.9));break;
+    case 'rays':sky=du;b=[-60,30,110,200,290,370,460].map(x=>`<path d="M200 90L${x-22} 262H${x+22}Z" fill="#ffe9a0" opacity=".55"/>`).join('')+H(200,95,1.35,'#ffe3d6','#b0749f')+E(200,85)+gnd('#33447f');break;
+    case 'pillar':sky=ni;b=`<rect x="183" y="10" width="34" height="215" rx="17" fill="#ffd84a" opacity=".55"/><rect x="193" y="25" width="14" height="190" rx="7" fill="#fff6c2"/>`+sun(200,190,28)+gnd('#dbeaff')+E(200,186);break;
+    case 'wedge':case 'stovepipe':case 'cone':case 'rope':case 'trunk':case 'multi':case 'satellite':case 'landspout':{sky=kind=='landspout'?gy:['#303763','#9aa6cf'];const c='#7d83ad',D={wedge:'M60 80H340L285 232H115Z',stovepipe:'M160 80H245L235 232H165Z',cone:'M100 80H300L218 232H188Z',trunk:'M135 80H255Q250 150 215 185Q185 210 245 232H215Q130 215 165 165Q180 140 135 80Z',satellite:'M70 80H250L195 232H140Z',landspout:'M182 80H220L214 232H196Z'};b=S('M-10 -10H410V78Q300 108 200 86T-10 80Z','#565c93')+gnd('#4f9b72');if(kind=='rope')b+=L('M190 85C300 130 90 150 190 185S250 215 215 232',O,23)+L('M190 85C300 130 90 150 190 185S250 215 215 232','#e3e6f7',15)+E(200,50,'mad');else if(kind=='multi')b+=[100,185,270].map((x,i)=>S(`M${x} 82h50l-${14+i*3} 150h-16z`,i==1?'#a9aed2':c)).join('')+E(210,48,'mad');else b+=S(D[kind],c)+(kind=='satellite'?S('M305 85h30l-12 147h-8z','#a9aed2'):'')+E(kind=='satellite'?160:200,kind=='trunk'?108:120,'mad');b+=[[120,232,13],[160,240,17],[215,238,15],[260,232,12]].map(([x,y,r])=>B(kind=='satellite'?x-35:x,y,kind=='wedge'?r*2:r,r*.6,'#b98f6a')).join('');break}
+    case 'gustnado':case 'dustdevil':case 'steamdevil':case 'firewhirl':{const f=kind=='firewhirl',st=kind=='steamdevil';sky=f?['#3a1040','#ff7a2f']:kind=='gustnado'?dk:['#2f8cff','#ffe6b0'];const col=f?'#ff7a1f':st?'#f2f8ff':'#d9a35f';b=gnd(f?'#47243f':st?'#2487c9':'#e5ad5c')+(kind=='gustnado'?stp('#7f86ba').replace('<path','<path transform="translate(0 -75)"'):'')+[0,1,2,3,4].map(i=>B(200+(i%2?14:-10),225-i*(kind=='gustnado'?20:36),22+i*12,kind=='gustnado'?14:21,col)).join('')+E(200,kind=='gustnado'?180:110,f?'mad':'happy')+(f?[90,130,270,310].map(x=>S(`M${x-18} 252q-8-24 12-38q-1 14 9 16q-4-22 12-34q-2 22 14 32q12 12 2 24z`,'#ffb21f')).join(''):'');break}
+    case 'plane':case 'heli':case 'drone':case 'balloon':case 'para':case 'kite':{b=H(75,65,.55)+H(335,195,.6);if(kind=='plane')b+=S('M70 140Q75 115 120 118L180 118L230 55H258L235 118H290L320 85H340L328 135Q325 158 295 158H235L258 215H230L180 158H110Q70 160 70 140Z','#ffe14d')+E(130,134);if(kind=='heli')b+=L('M90 70H300M195 70V100M150 195H260M170 170v25M235 170v25',O,8)+S('M245 120L345 110V80H365V140L260 150Z','#ff7aa8')+B(195,135,75,48,'#ff7aa8')+E(180,130);if(kind=='drone')b+=L('M110 100L290 180M290 100L110 180',O,10)+[[110,100],[290,100],[110,180],[290,180]].map(([x,y])=>B(x,y-8,42,9,'#fff')).join('')+B(200,140,55,38,'#8be0ff')+E(200,134);if(kind=='balloon')b+=L('M165 160L183 205M235 160L217 205',O,4)+S('M200 20C290 20 295 115 235 170H165C105 115 110 20 200 20Z','#ff6f91')+S('M200 22C165 60 165 125 185 168H215C235 125 235 60 200 22Z','#ffe14d')+S('M178 202h44v34h-44z','#b77b4b')+E(200,95);if(kind=='para')b+=L('M75 105L200 200L325 105M140 100L200 200L260 100',O,3)+S('M60 108Q200 -10 340 108Q200 70 60 108Z','#ff8f3f')+B(200,208,17,24,'#4aa2ff')+E(200,62);if(kind=='kite')b+=L('M200 195q-40 30 0 45t-40 40',O,4)+S('M200 25L275 105L200 200L125 105Z','#a78bfa')+L('M200 25V200M125 105H275','#fff',4)+E(200,88);break}
+    case 'bird':case 'flock':case 'vform':case 'murmur':{sky=kind=='murmur'?du:sky;const v=(x,y,s)=>L(`M${x-18*s} ${y-6*s}Q${x-8*s} ${y-14*s} ${x} ${y}Q${x+8*s} ${y-14*s} ${x+18*s} ${y-6*s}`,O,Math.max(3,5*s));if(kind=='bird')b=H(320,70,.6)+B(200,140,48,36,'#4a5bd4')+S('M165 130Q90 60 60 115Q110 115 160 158ZM235 130Q310 60 340 115Q290 115 240 158Z','#6d7ef0')+S('M190 152l10 14 10-14z','#ffb21f')+E(200,132);if(kind=='flock')b=[[70,70],[130,100],[200,60],[250,115],[320,80],[100,160],[180,150],[290,170],[225,200],[340,140]].map(([x,y],i)=>v(x,y,.8+i%3*.25)).join('')+gnd();if(kind=='vform')b=[0,1,2,3,4].map(i=>v(200-i*34,60+i*30,1.1)+(i?v(200+i*34,60+i*30,1.1):'')).join('')+gnd();if(kind=='murmur'){for(let i=0;i<190;i++){const t=i*2.4,r=Math.sqrt(i)*9;b+=v(200+Math.cos(t)*r*1.35+Math.sin(i)*12,120+Math.sin(t)*r*.55+Math.cos(t)*r*.25,.28)}b+=gnd('#33447f')}break}
+    case 'moon':sky=ni;b=[[60,50],[320,40],[350,150],[90,180],[260,200],[150,35]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')+B(200,125,75,75,'#fff3c4')+B(160,90,13,13,'#ead9a0')+B(240,165,18,18,'#ead9a0')+E(200,122);break;
+    case 'lightning':sky=dk;b=H(200,75,1.4,'#c9cdf0','#7a7fc0')+E(200,68,'mad')+blt(120,110)+blt(220,125)+blt(300,105)+gnd('#2e7a68');break;
+    case 'cg':case 'negcg':case 'poscg':case 'ic':case 'zcc':case 'ca':case 'upward':case 'bfb':case 'crawler':case 'sheet':case 'heat':case 'ribbon':case 'bead':case 'ball':case 'volclight':case 'stelmo':{
+      sky=dk;const z=(d,w=7,e='')=>L(d,O,w+7,e)+L(d,'#ffe14d',w,e),cl=(x,y,s=1)=>H(x,y,s,'#c9cdf0','#7a7fc0'),m='M200 92L175 135L212 150L180 190L205 200L185 232';
+      if(['cg','negcg','poscg','upward','ribbon','bead'].includes(kind)){b=gnd('#2e7a68');if(kind=='cg')b+=z(m)+z('M178 133L135 160L142 185',4);if(kind=='negcg')b+=z(m)+['M178 133L130 155L112 195','M210 150L260 170L265 205','M182 188L145 210','M188 118L245 115L285 145'].map(x=>z(x,3)).join('');if(kind=='poscg')b+=z('M300 80L285 150L300 160L282 232',13);if(kind=='upward')b+=S('M188 232L196 165H206L214 232Z','#8890bf')+z('M201 165L180 130L195 105L170 60')+z('M180 130L130 105L115 60',4)+z('M195 105L250 85L275 40',4);if(kind=='ribbon')b+=[-45,0,45].map(x=>z(`M${200+x} 92L${175+x} 135L${212+x} 160L${185+x} 232`,5)).join('');if(kind=='bead')b+=[[200,105],[185,125],[180,143],[200,152],[205,170],[188,188],[198,205],[190,225]].map(([x,y])=>B(x,y,8,8,'#ffe14d')).join('');b+=cl(200,76,1.15)+E(200,69,'mad')}
+      if(kind=='ic'||kind=='sheet'){const g=kind=='sheet'?'#fff3b0':'#fff';b=`<ellipse cx="200" cy="130" rx="175" ry="105" fill="${g}" opacity=".35"/>`+H(200,130,1.9,kind=='sheet'?'#fff6c9':'#d9dcff','#9a9ee0')+(kind=='ic'?z('M130 105L165 135L150 150M240 110L275 125L260 160',5):'')+E(200,125)+gnd('#2e7a68')}
+      if(kind=='zcc')b=z('M120 105L175 140L200 112L240 155L285 125',8)+cl(75,95,.9)+cl(320,110,.9)+E(75,90,'mad')+E(320,105)+gnd('#2e7a68');
+      if(kind=='ca')b=z('M150 105L215 135L240 120L320 165')+z('M215 135L220 175L250 190',4)+cl(110,85,1.1)+E(110,80,'mad')+gnd('#2e7a68');
+      if(kind=='bfb')b=gnd('#2e7a68')+z('M135 100L220 90L275 125L300 175L292 232')+cl(90,85,1.1)+E(90,80,'mad')+sun(355,45,22);
+      if(kind=='crawler')b=['M30 120L100 105L145 140L210 115L260 150L330 120L390 135','M100 105L110 160L75 185','M210 115L225 175L190 205','M260 150L310 180L345 170','M145 140L140 185'].map((x,i)=>z(x,i?3:6)).join('')+cl(90,60,1)+cl(230,52,1.2)+cl(350,65,.9)+E(230,46,'mad')+gnd('#2e7a68');
+      if(kind=='heat'){sky=ni;b=`<ellipse cx="270" cy="195" rx="120" ry="60" fill="#ffb27a" opacity=".5"/>`+H(270,190,.65,'#ffd9b8','#b97a8f')+E(270,187)+gnd('#141c3f')}
+      if(kind=='ball')b=`<circle cx="200" cy="135" r="78" fill="#fff27a" opacity=".35"/>`+B(200,135,48,48,'#ffe14d')+L('M120 135q-35-10-60 15M280 135q35 12 62-12M200 55v-35',"#fff",5)+E(200,132)+gnd('#2e7a68');
+      if(kind=='volclight')b=P([[200,150,28],[185,115,38],[235,90,44],[160,70,40],[270,55,35]],'#8d7f94',null,'#54475f')+S('M60 262L168 180H235L345 262Z','#4a2c3f')+z('M150 60L195 100L175 115L225 155',5)+z('M285 50L255 100L275 110',4)+E(220,85,'mad');
+      if(kind=='stelmo'){sky=ni;b=L('M120 245V80M280 245V110M75 130H165',"#aab6d8",10)+[[120,75],[280,105],[75,128],[165,128]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="27" fill="#9d7bff" opacity=".5"/>`+B(x,y,9,13,'#7de3ff')).join('')+gnd('#1d4e89')+E(200,180)}
+      break}
+    case 'sprite':case 'bluejet':case 'gjet':case 'elve':{sky=ni;b=[[40,40],[90,90],[340,35],[300,95],[200,25],[375,130]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')+H(200,220,1.4,'#8f95c4','#565c93');if(kind=='sprite')b+=[[130,70],[210,50],[285,80]].map(([x,y])=>L(`M${x-14} ${y+20}q-8 30 4 55M${x+2} ${y+22}q10 30-2 70M${x+18} ${y+18}q14 25 6 48`,'#ff5d7a',5)+B(x,y,30,24,'#ff5d7a')).join('')+E(210,48);if(kind=='bluejet')b+=S('M188 175L135 55Q200 25 265 55L212 175Z','#4aa8ff')+E(200,80);if(kind=='gjet')b+=S('M188 180Q185 100 80 20Q200 -15 320 20Q215 100 212 180Z','#a78bfa')+L('M200 175V70M200 110L140 40M200 100L265 35','#ff8fb0',5)+E(200,35);if(kind=='elve')b+=`<ellipse cx="200" cy="75" rx="170" ry="48" fill="none" stroke="#ff6d8a" stroke-width="15"/><ellipse cx="200" cy="75" rx="105" ry="28" fill="none" stroke="#ff9fb2" stroke-width="6"/>`+E(200,70);b+=E(200,212,'happy');break}
+    default:b=H(200,140,1.3)+E(200,130);
+  }
+  return `<svg class="art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="400" height="260" fill="url(#${u})"/>${b}</svg>`;
+}
+
+const $=s=>document.querySelector(s),view=$('#view'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId=Object.fromEntries(CLOUDS.map(c=>[c.id,c])),tier=p=>p>=20?'Common':p>=5?'Uncommon':p>=1?'Rare':p>=.1?'Epic':'Legendary',isRare=c=>c.p<5,pct=p=>(p<.01?'under 0.01':p)+'%',chip=c=>`<span class="chip t-${tier(c.p)}">${tier(c.p)} · ~${pct(c.p)}</span>`;
+const MIN=75,FLOOR=15,KEY='nimbo-log-v1';
+let tab='scan',state={s:'home'},ctl=null,log={},job=0;
+
+const okEntry=v=>v&&typeof v.count=='number'&&typeof v.first=='number',okThumb=t=>typeof t=='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(t);
+try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in j)if(byId[k]&&okEntry(j[k]))log[k]=j[k]}catch{}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
+const BASE={Common:10,Uncommon:25,Rare:60,Epic:150,Legendary:400},baseXp=c=>BASE[tier(c.p)]*(c.g=='T'?2:1);
+const entryXp=(id,v)=>typeof v.xp=='number'?v.xp:baseXp(byId[id])+Math.round(baseXp(byId[id])/4)*(v.count-1),totalXp=()=>Object.keys(log).reduce((a,i)=>a+entryXp(i,log[i]),0);
+const need=l=>50*l*(l-1),level=x=>{let l=1;while(x>=need(l+1))l++;return l},title=l=>l>=25?'Sky Legend':l>=18?'Tempest Master':l>=12?'Storm Sage':l>=8?'Cloud Hunter':l>=4?'Sky Explorer':l>=2?'Sky Spotter':'Sky Rookie';
+const BADGES=(()=>{
+  const ids=()=>Object.keys(log),n=f=>ids().filter(i=>f(byId[i],log[i])).length,out=[];
+  const add=(name,how,get,k,hard=false,zap=false)=>out.push({name,how,get,k,hard,zap}),lad=(nm,ks,how,get,zap)=>ks.forEach((k,i)=>add(nm[i],how(k),get,k,false,zap));
+  const cnt=f=>()=>n(f),inG=g=>cnt(c=>c.g==g),has=l=>()=>l.filter(i=>log[i]).length;
+  lad('First Look,Curious Eyes,Handful,Collector,Gatherer,Curator,Archivist,Sky Scholar,Librarian,Half Century,Sixty Skies,Grand Curator,Ninety Wonders'.split(','),[1,3,5,10,15,20,25,30,40,50,60,75,90],k=>`Collect ${k} different finds`,cnt(()=>true));
+  lad(['Warming Up','Regular','Devoted','Century Spotter','Tireless'],[10,25,50,100,250],k=>`Log ${k} sightings`,()=>ids().reduce((a,i)=>a+log[i].count,0));
+  lad(['Level Two','Level Three','Level Five','Level Seven','Double Digits','High Flyer','Stratosphere'],[2,3,5,7,10,15,20],k=>`Reach level ${k}`,()=>level(totalXp()));
+  lad(['XP Sprout','XP Climber','XP Soarer','XP Titan','XP Colossus'],[500,1000,2500,5000,10000],k=>`Earn ${k} XP`,totalXp);
+  lad(['Rare Hunter','Rare Tracker','Rare Master'],[1,5,10],k=>`Find ${k} Rare+`,cnt(c=>isRare(c)));
+  lad(['Epic Eye','Epic Streak','Epic Hoard'],[1,5,10],k=>`Find ${k} Epic+`,cnt(c=>c.p<1));
+  lad(['Legend','Triple Legend'],[1,3],k=>`Find ${k} Legendary`,cnt(c=>c.p<.1));
+  for(const [g,lb,nm,ks] of [['G','genera',['Genus Starter','Genus Fan','Big Ten'],[3,6,10]],['S','species',['Species Scout','Species Sage'],[3,8]],['V','varieties',['Variety Seeker','Variety Virtuoso'],[3,6]],['F','features',['Detail Detective','Feature Fanatic'],[3,8]],['X','special clouds',['Origin Explorer','Origin Expert'],[3,8]],['H','high clouds',['Edge of Space'],[1]],['O','sky lights',['Light Catcher','Colour Chaser','Prism Pro'],[1,3,8]],['T','whirls',['Twister Spotter','Vortex Student','Vortex Expert'],[1,3,6]],['E','sky extras',['Extra Eyes','Sky Traffic','Everything Flies'],[3,6,10]],['L','lightning',['First Spark','Charged Up','High Voltage','Storm Electric'],[1,3,6,10]]])lad(nm,ks,k=>`Log ${k} ${lb}`,inG(g),g=='L');
+  for(const [id,nm] of [['lenticularis','Saucer Seeker'],['mamma','Pouch Patrol'],['asperitas','Rough Seas'],['rainbow','Rainbow Chaser'],['doublebow','Twice as Bright'],['sundog','Dog Walker'],['noctilucent','Night Shine'],['wedge','Wedge Witness'],['rope','Rope Trick'],['waterspout','Spout Scout'],['supercell','Supercell Sighter'],['arcus','Shelf Life'],['cavum','Hole in One'],['fluctus','Wave Rider'],['pileus','Hats Off'],['cg','Ground Strike'],['poscg','Positive Thinker'],['negcg','Negative Space'],['ic','Inside Job'],['cc','Cloud Hopper'],['ball','Ball Catcher'],['sprite','Sprite Sighting'],['upward','Upstarter']])add(nm,`Log: ${byId[id].name}`,has([id]),1,false,byId[id].g=='L');
+  lad(['Double Take','Combo Catcher','Combo King'],[2,3,5],k=>`${k} finds in 1 scan`,()=>Math.max(0,...ids().map(i=>log[i].combo||0)));
+  add('Director','Log a find from video',cnt((c,v)=>v.vid),1);
+  const all=(nm,how,l,zap)=>add(nm,how,has(l),l.length,true,zap),grp=g=>CLOUDS.filter(c=>g.includes(c.g)).map(c=>c.id);
+  all('Complete Atlas','Collect every entry',CLOUDS.map(c=>c.id));all('Taxonomy Titan','All genera, species & varieties',grp('GSV'));all('Every Twister','All tornadoes & whirls',grp('T'));all('Master of Thunder','All lightning types',grp('L'),true);all('Prism Grandmaster','All sky light effects',grp('O'));all('Polar Trio','All 3 high atmosphere clouds',grp('H'));all('Born of Fire','Fire clouds, fire whirl & ash',['pyrocu','pyrocb','firewhirl','ash']);all('Above the Storm','Sprite, blue jet, gigantic jet & ELVES',['sprite','bluejet','gjet','elve'],true);add('Mythic Fifteen','15 Legendary finds',cnt(c=>c.p<.1),15,true);add('Sky Immortal','Reach level 30',()=>level(totalXp()),30,true);
+  return ()=>out.map(b=>{const have=Math.min(b.get(),b.k);return {...b,have,on:have>=b.k}});
+})();
+const badgeTile=x=>`<div class="badge ${x.hard?'hard':''} ${x.on?'':'off'}"><strong>${x.name}</strong>${x.how}<br><b>${x.on?'Unlocked':x.have+' / '+x.k}</b></div>`,badgeList=()=>BADGES();
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36)};
+function record(hits,shot){
+  const x0=totalXp(),had=badgeList().filter(b=>b.on).map(b=>b.name),h=hash(shot.thumb),rows=[],combo=hits.length,undo={};
+  for(const m of hits){
+    const c=byId[m.id],o=log[m.id];if(o&&(o.seen||[]).includes(h)){rows.push({id:m.id,xp:0,note:'already logged from this '+(shot.video?'video':'photo')});continue}
+    undo[m.id]=o?{...o}:null;let xp=o?Math.round(baseXp(c)/4):baseXp(c);if(m.confidence<MIN)xp=Math.round(xp/2);
+    const bonus=combo>1?Math.round(xp*.2):0,notes=[o?'repeat':'new'];if(m.confidence<MIN)notes.push('best guess, half XP');if(bonus)notes.push('combo +'+bonus);
+    log[m.id]={first:o?o.first:Date.now(),last:Date.now(),count:(o?o.count:0)+1,thumb:shot.thumb,xp:(o?entryXp(m.id,o):0)+xp+bonus,combo:Math.max(o?.combo||0,combo),vid:!!(o?.vid||shot.video),seen:[...(o?.seen||[]),h].slice(-30)};
+    rows.push({id:m.id,xp:xp+bonus,note:notes.join(' · ')});
+  }
+  saveLocal();rank();const x1=totalXp();
+  return {rows,undo,gain:x1-x0,up:level(x1)>level(x0)?level(x1):0,badges:badgeList().filter(b=>b.on&&!had.includes(b.name)).map(b=>b.name)};
+}
+function restore(undo){for(const [id,v] of Object.entries(undo)){if(v)log[id]=v;else delete log[id]}saveLocal()}
+function rank(){const x=totalXp(),l=level(x),a=need(l),b=need(l+1);$('#rank').textContent=Object.keys(log).length+'/'+CLOUDS.length+' found';$('#lvl').innerHTML=`<div><span>Level ${l} · ${title(l)}</span><span>${x} XP</span></div><div class="meter"><b style="width:${(x-a)/(b-a)*100}%"></b></div><div class="mute">${b-x} XP to level ${l+1}</div>`}
+
+const eye=x=>`<g class="eye"><ellipse cx="${x}" cy="100" rx="19" ry="22" fill="#fff" stroke="#17356b" stroke-width="4"/><g class="pup"><g class="pupin"><circle cx="${x}" cy="102" r="10" fill="#17356b"/><circle cx="${x+4}" cy="98" r="3.5" fill="#fff"/></g><path class="star" fill="#ffb800" stroke="#17356b" stroke-width="2" d="M${x} 86l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></g></g>`;
+const parts=[[55,115,38],[92,80,45],[145,78,40],[178,115,34],[118,115,52]];
+$('#nimbo').innerHTML=`<svg viewBox="0 0 230 180" aria-hidden="true"><path d="M118 40V14" stroke="#17356b" stroke-width="5"/><circle cx="118" cy="12" r="9" fill="#ff7ab8" stroke="#17356b" stroke-width="4"/>${parts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#17356b" stroke="#17356b" stroke-width="9"/>`).join('')}${parts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}<g class="eyes">${eye(90)}${eye(146)}</g><path class="brow" id="brow" fill="none" stroke="#17356b" stroke-width="5" stroke-linecap="round"/><path id="mouth" class="mouth" stroke="#17356b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="127" rx="11" ry="6" fill="#ff9cc4"/><ellipse cx="176" cy="127" rx="11" ry="6" fill="#ff9cc4"/><path class="sweat" fill="#6fd3ff" stroke="#17356b" stroke-width="3" d="M196 58q16 24 0 30q-16-6 0-30z"/><text class="qm" x="188" y="50" font-size="46" font-weight="700" fill="#0b72c4">?</text></svg>`;
+const FACE={happy:['M100 132Q118 150 136 132','none','M74 68Q90 60 104 68M132 68Q146 60 162 68'],scan:['M106 138H130','none','M74 70H104M132 70H162'],shock:['M118 126a12 15 0 1 0 .1 0z','#8a2b55','M74 60Q90 46 104 60M132 60Q146 46 162 60'],star:['M96 128Q118 172 140 128Z','#8a2b55','M74 62Q90 52 104 62M132 62Q146 52 162 62'],scared:['M100 142q9-12 18 0t18 0','none','M74 72L104 58M132 58L162 72'],confused:['M104 140Q120 132 134 142','none','M74 70H104M132 62Q146 48 162 60']};
+let moodKey='';
+function mood(m,text){const key=m+text;if(key==moodKey)return;moodKey=key;$('#buddy').className='buddy m-'+m+($('#buddy').classList.contains('big')?' big':'');const [d,f,b]=FACE[m];$('#mouth').setAttribute('d',d);$('#mouth').setAttribute('fill',f);$('#brow').setAttribute('d',b);$('#say').textContent=text}
+const look=(x,y)=>document.querySelectorAll('#nimbo .pup').forEach(e=>e.style.transform=`translate(${x}px,${y}px)`);
+let lastPoint=0;addEventListener('pointermove',e=>point(e),{passive:true});addEventListener('pointerdown',e=>point(e),{passive:true});
+function point(e){const r=$('#nimbo').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,k=Math.hypot(dx,dy)||1;lastPoint=Date.now();look(dx/k*8,dy/k*9)}
+let tick=0;setInterval(()=>{tick++;if(state.s=='busy'){look(tick%2?9:-9,tick%4<2?-5:5);return}if(Date.now()-lastPoint>2000&&tick%3==0)look(Math.random()*16-8,Math.random()*14-7)},550);
+function react(){
+  const big=tab=='scan'&&state.s=='home'&&!state.open;$('#buddy').classList.toggle('big',big);
+  if(state.open){const c=byId[state.open];return mood(c.p<.1?'shock':'happy',c.p<.1?`Whoa, ${c.name}! That is a legendary one.`:`Let me tell you about ${c.name}.`)}
+  if(tab=='zap')return mood('scared','Zap zone! Please film lightning from indoors or inside a car.');
+  if(tab=='badges')return mood('star',`${badgeList().filter(b=>b.on).length} badges so far. Keep looking up!`);
+  if(tab=='log')return mood('happy','Here is your sky treasure chest.');
+  if(tab=='pedia')return mood('happy','Pick any entry and I will explain it.');
+  const s=state;if(s.s=='busy'||s.s=='read')return mood('scan',s.re?'Hmm, let me look again very carefully…':'Scanning… my eyes are on it!');
+  if(s.s=='fail')return mood('confused',s.title=='Unidentifiable'?'I cannot make that out. Try another angle?':'Oops — let us try that again.');
+  if(s.s=='done'){const c=byId[s.hits[0].id],sure=s.hits[0].confidence>=MIN;
+    if(c.g=='T')return mood('scared',`${sure?'':'Maybe a '}${c.name}! If it is near you, take shelter now!`);if(!sure)return mood('confused',`I think it is ${c.name}, but I am not certain.`);
+    if(c.p<.1)return mood('star',`NO WAY! ${c.name}! A legendary find!`);if(isRare(c))return mood('shock',`Wow! ${c.name} is a ${tier(c.p).toLowerCase()} find!`);
+    if(DANGER.has(c.id))return mood('scared',`${c.name}. Stay safe out there!`);return mood('happy',`That looks like ${c.name}. Nice shot!`)}
+  mood('happy','Hi, I am Nimbo! Show me your sky.');
+}
+let pokes=0;function poke(){moodKey='';mood(...[['shock','Eep! That tickles!'],['star','Rare clouds make my circuits sparkle!'],['happy','Tip: look up around sunrise and sunset.'],['confused','Is that a cloud or my cousin?']][pokes++%4])}
+
+/* ---------- Daily scan counter + backup notice ---------- */
+const DAILY_MAX=20,QKEY='nimbo-gemini-quota-v1';
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let memQuota={day:todayKey(),used:0,exhausted:false};
+function getQuota(){
+  const d=todayKey();
+  try{const q=JSON.parse(localStorage.getItem(QKEY)||'{}');if(q.day===d&&typeof q.used==='number'){memQuota=q;return q}}catch{}
+  if(memQuota.day!==d)memQuota={day:d,used:0,exhausted:false};
+  return memQuota;
+}
+function saveQuota(q){memQuota=q;try{localStorage.setItem(QKEY,JSON.stringify(q))}catch{}}
+const quotaBox=()=>{
+  const q=getQuota(),shown=Math.min(q.used,DAILY_MAX),left=Math.max(0,DAILY_MAX-q.used),full=q.used>=DAILY_MAX||q.exhausted;
+  return `<div class="box stack" style="padding:11px 14px;gap:6px;background:${full?'var(--yellow)':'var(--panel2)'}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700"><span>Accurate scans today</span><span class="chip" style="background:var(--panel)">${shown} / ${DAILY_MAX}</span></div><div class="meter"><b style="width:${Math.min(100,shown/DAILY_MAX*100)}%;background:${full?'var(--pink)':'var(--cyan)'}"></b></div><p class="mute" style="color:var(--ink)">${full?'Daily accurate limit reached — a faster, less accurate backup model is active. Try again tomorrow for full accuracy!':`Upon ${DAILY_MAX} scans, a not-so-accurate backup model will be used to scan. (${left} left today)`}</p></div>`;
+};
+
+let notes=[];const okNote=x=>x&&typeof x.t=='number'&&typeof x.said=='string';
+try{const j=JSON.parse(localStorage.getItem('nimbo-fb')||'[]');if(Array.isArray(j))notes=j.filter(okNote)}catch{}
+function addNote(x){notes=[x,...notes].slice(0,30);try{localStorage.setItem('nimbo-fb',JSON.stringify(notes))}catch{}}
+const fbBox=()=>notes.length?`<div class="box"><h3>Your feedback</h3>${notes.slice(0,8).map(x=>`<div class="row"><span>${esc(x.said)}<br><small class="mute">${esc(x.result||'')}</small></span></div>`).join('')}</div>`:'';
+const pickers=()=>`<label class="btn" for="cam">Scan the sky<input type="file" id="cam" accept="image/*" capture="environment"></label><label class="btn pink" for="rec">Record a sky video<input type="file" id="rec" accept="video/*" capture="environment"></label><label class="btn alt" for="gal">Choose a photo or video<input type="file" id="gal" accept="image/*,video/*"></label>`;
+const tips=`<div class="box"><h3>For an accurate scan</h3><ul><li>Fill most of the frame with sky and keep a bit of horizon.</li><li>Wipe the lens and skip digital zoom.</li><li>For video, pan slowly for 5 to 15 seconds.</li><li>Never go closer to a storm, tornado or fire for a shot or XP.</li><li>Never look at the sun to line up a shot.</li></ul></div>`;
+
+function vScan(){
+  const s=state;
+  if(s.s=='home')return `<p>Point your camera at the sky. Nimbo names the cloud, reads what the weather may do next and tells you how rare your find is.</p>${quotaBox()}${pickers()}${tips}`;
+  if(s.s=='busy')return `<div class="box stage hud"><img src="${s.url}" alt="Your sky shot"><div class="beam"></div><i></i><i></i><i></i><i></i></div><div class="box stack"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p class="scanning" id="scanmsg" style="text-align:left">${esc(s.msg||(s.video?'ANALYSING VIDEO FRAMES…':'ANALYSING SKY…'))}</p><b id="scanpct" style="font:700 13px var(--hud);white-space:nowrap">${s.prog||8}%</b></div><div class="meter"><b id="scanbar" style="width:${s.prog||8}%;background:var(--cyan)"></b></div></div><button class="alt" data-act="cancel">Cancel scan</button>`;
+  if(s.s=='read')return `<div class="box"><p class="scanning">READING YOUR FILE…</p></div>`;
+  if(s.s=='fail')return `<div class="box stage hud"><img src="${s.url}" alt="Your sky photo"><i></i><i></i><i></i><i></i></div><div class="box stack"><h2>${esc(s.title)}</h2><p>${esc(s.msg)}</p>${s.why?`<p class="mute">${esc(s.why)}</p>`:''}</div>${s.retry?'<button class="pink" data-act="retry">Try again</button>':''}${quotaBox()}${pickers()}${tips}`;
+  const c=byId[s.hits[0].id],conf=s.hits[0].confidence,guess=conf<MIN,g=s.gain;
+  return `${s.backup?`<div class="box note"><h2>Backup model used (less accurate)</h2><p>${esc(s.backupReason||'Daily limit reached — scanned with our backup model, so results may be less accurate.')}</p></div>`:''}
+  ${guess?`<div class="box note"><h2>Best guess only</h2><p>Nimbo is not sure (${conf}% confidence). ${esc(s.why||'')} Try a sharper, wider shot to confirm.</p></div>`:''}
+  <div class="box stack" id="type"><h3>${c.g=='T'?'Tornado type':'Cloud type'}</h3><h2>${guess?'Possibly ':''}${esc(c.name)}</h2><p><span class="chip">${GROUPS[c.g]}</span> ${conf}% match</p></div>
+  ${DANGER.has(c.id)&&c.g=='T'?`<div class="box warn"><h2>${guess?'Possible ':''}${esc(c.name)}</h2><p>Stop scanning and take shelter immediately if near you.</p></div>`:''}
+  ${isRare(c)&&!guess?`<div class="box party"><h2>You found “${esc(c.name)}”!</h2><p><b>${tier(c.p)} · ~${pct(c.p)}</b></p></div>`:''}
+  <div class="box stack"><h2>+${g.gain} XP</h2>${g.up?`<div class="box party"><h2>Level ${g.up} reached!</h2><p>${title(g.up)}</p></div>`:''}${g.badges.length?`<p><b>New badge${g.badges.length>1?'s':''}: ${g.badges.slice(0,6).map(esc).join(', ')}</b></p>`:''}<div>${g.rows.map(r=>`<div class="row"><span>${esc(byId[r.id].name)}<br><small class="mute">${esc(r.note)}</small></span><b>+${r.xp} XP</b></div>`).join('')}</div></div>
+  ${card(c,conf,s.hits[0].evidence)}
+  <div class="box"><h3>Your ${s.video?'video frame':'photo'}</h3><img src="${s.url}" alt="Your sky shot" style="border-radius:12px;display:block"></div>
+  ${s.hits.length>1?`<h3>Also in your sky</h3><div class="grid">${s.hits.slice(1).map(h=>tile(byId[h.id],art(byId[h.id].art),h.confidence+'% match')).join('')}</div>`:''}
+  ${s.verdict?`<div class="box note"><h3>Recheck result</h3><p>${esc(s.verdict)}</p></div>`:''}
+  ${s.fbOpen?`<div class="box stack" id="fbform"><h2>What do you think it is?</h2><select id="fbid"><option value="">Scan again</option>${[...CLOUDS].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><textarea id="fbnote" rows="2" maxlength="300" placeholder="Optional note"></textarea><button data-act="recheck">Update or recheck</button><button class="alt" data-act="fbclose">Close</button></div>`:`<button class="alt" data-act="fbopen">Not right? Tell Nimbo and recheck</button>`}
+  ${quotaBox()}<p class="mute">Follow your official weather service for safety decisions.</p>${pickers()}`;
+}
+function card(c,conf,ev){
+  return `<div class="box stage">${art(c.art)}</div><div class="box stack"><div><span class="chip">${GROUPS[c.g]}</span> ${chip(c)}</div><h2>${esc(c.name)}</h2>
+  ${conf?`<div><h3>AI confidence ${conf}%</h3><div class="meter"><b style="width:${conf}%"></b></div></div>`:''}${ev?`<div><h3>What Nimbo saw</h3><p>${esc(ev)}</p></div>`:''}
+  ${DANGER.has(c.id)?'<div class="box warn">Safety alert: check official warnings and never approach dangerous weather.</div>':''}
+  ${ZAP[c.id]?`<div class="stats"><div><h3>Power class</h3><strong>${ZAP[c.id][1]}</strong></div><div><h3>Est. heat</h3><strong>${ZAP[c.id][0]}</strong></div></div><div><h3>Polarity</h3><p>${ZAP[c.id][2]}</p></div>`:''}
+  <div><h3>How to recognise it</h3><p>${esc(c.look)}</p></div><div><h3>What the weather may do</h3><p>${esc(c.wx)}</p></div><div><h3>Rare fact</h3><p>${esc(c.fact)}</p></div>
+  <div class="stats"><div><h3>Occurrence</h3><strong>~${pct(c.p)}</strong></div><div><h3>Rarity</h3><strong>${tier(c.p)}</strong></div><div><h3>First find</h3><strong>${baseXp(c)} XP</strong></div></div></div>`;
+}
+const tile=(c,pic,sub,cls='')=>`<button class="tile ${cls}" data-open="${c.id}">${pic}<span>${esc(c.name)}${chip(c)}${sub?`<small class="mute">${esc(sub)}</small>`:''}</span></button>`;
+let q='',gf='';
+const pediaList=()=>{const l=CLOUDS.filter(c=>(!gf||c.g==gf)&&(c.name+' '+c.look+' '+tier(c.p)).toLowerCase().includes(q.toLowerCase()));return l.length?l.map(c=>tile(c,art(c.art),'')).join(''):'<p>No match.</p>'};
+function render(){
+  react();document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(state.open){view.innerHTML=`<button class="alt" data-act="back">Back</button>${card(byId[state.open])}`;return}
+  if(tab=='scan')view.innerHTML=vScan();
+  if(tab=='pedia')view.innerHTML=`<p>${CLOUDS.length} entries: WMO clouds, tornadoes, lightning, sky light &amp; extras.</p><div class="search"><input id="q" type="search" placeholder="Search clouds or rarity" value="${esc(q)}"><select id="gf"><option value="">All groups</option>${Object.entries(GROUPS).map(([k,v])=>`<option value="${k}"${gf==k?' selected':''}>${v}</option>`).join('')}</select></div><div class="grid" id="list">${pediaList()}</div>`;
+  if(tab=='badges'){const b=badgeList(),hard=b.filter(x=>x.hard),rest=b.filter(x=>!x.hard).sort((x,y)=>y.on-x.on||y.have/y.k-x.have/x.k);view.innerHTML=`<div class="box stack"><h2>${b.filter(x=>x.on).length} of ${b.length} badges</h2><div class="meter"><b style="width:${b.filter(x=>x.on).length/b.length*100}%"></b></div></div><h3>Mythic</h3><div class="grid">${hard.map(badgeTile).join('')}</div><h3>All badges</h3><div class="grid">${rest.map(badgeTile).join('')}</div>`}
+  if(tab=='zap'){const z=CLOUDS.filter(c=>c.g=='L').sort((a,b)=>b.p-a.p),got=z.filter(c=>log[c.id]).length;view.innerHTML=`<div class="box stack"><h2>Lightning Spotter</h2><p>${got} of ${z.length} found</p><div class="meter"><b style="width:${got/z.length*100}%"></b></div></div><div class="box warn">Shoot only from indoors or a hard-topped car.</div>${pickers()}<h3>Lightning types</h3><div class="grid">${z.map(c=>tile(c,art(c.art,!!log[c.id]),log[c.id]?ZAP[c.id][1]:'Locked · '+ZAP[c.id][1],log[c.id]?'':'locked')).join('')}</div><h3>Badges</h3><div class="grid">${badgeList().filter(b=>b.zap).map(badgeTile).join('')}</div>`}
+  if(tab=='log'){const ids=Object.keys(log).sort((a,b)=>log[b].last-log[a].last),n=ids.length;view.innerHTML=`${fbBox()}<div class="box stack"><h2>${n} of ${CLOUDS.length} collected</h2><div class="meter"><b style="width:${n/CLOUDS.length*100}%"></b></div><div class="stats"><div><h3>Total finds</h3><strong>${ids.reduce((a,i)=>a+log[i].count,0)}</strong></div><div><h3>Rare+</h3><strong>${ids.filter(i=>isRare(byId[i])).length}</strong></div></div></div>${n?[['Clouds',c=>!'TEOL'.includes(c.g)],['Whirls',c=>c.g=='T'],['Sky light',c=>c.g=='O'],['Extras',c=>c.g=='E'],['Lightning',c=>c.g=='L']].map(([h,f])=>{const l=ids.filter(i=>f(byId[i]));return l.length?`<h3>${h}</h3><div class="grid">${l.map(i=>tile(byId[i],okThumb(log[i].thumb)?`<img src="${log[i].thumb}" alt="">`:art(byId[i].art),`${new Date(log[i].first).toLocaleDateString()} · ${log[i].count}× · ${entryXp(i,log[i])} XP`)).join('')}</div>`:''}).join(''):`<div class="box stack"><p>Your finds land here.</p><button data-act="gos">Scan your first cloud</button></div>`}`}
+}
+
+const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+function draw(src,w,h,max,crop){const [sx,sy,sw,sh]=crop||[0,0,w,h],k=Math.min(1,max/Math.max(sw,sh)),c=mkCanvas(sw*k,sh*k);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);return c}
+const blobOf=c=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('encode')),'image/jpeg',.9));
+function lum(c){const t=draw(c,c.width,c.height,48),d=t.getContext('2d').getImageData(0,0,t.width,t.height).data;let s=0;for(let i=0;i<d.length;i+=4)s+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];return s/(d.length/4)}
+async function prepPhoto(file){
+  const src=URL.createObjectURL(file);
+  try{const im=new Image();im.src=src;await im.decode();const w=im.naturalWidth,h=im.naturalHeight,big=draw(im,w,h,1024);return{blobs:[await blobOf(big)],count:1,url:big.toDataURL('image/jpeg',.85),thumb:draw(big,big.width,big.height,220).toDataURL('image/jpeg',.64),lum:lum(big),small:Math.min(w,h)<120}}
+  finally{URL.revokeObjectURL(src)}
+}
+const once=(el,ev,ms=8000)=>new Promise((res,rej)=>{const t=setTimeout(()=>done(rej,new Error('timeout')),ms),ok=()=>done(res),bad=()=>done(rej,new Error('video'));function done(f,a){clearTimeout(t);el.removeEventListener(ev,ok);el.removeEventListener(ev,bad);f(a)}el.addEventListener(ev,ok);el.addEventListener('error',bad)});
+async function prepVideo(file){
+  const src=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  try{
+    let w_=once(v,'loadeddata',15000);v.src=src;v.load();await w_;if(!isFinite(v.duration)){w_=once(v,'seeked');v.currentTime=1e7;await w_}
+    const dur=isFinite(v.duration)?v.duration:v.currentTime;if(!(dur>0)||!v.videoWidth)throw new Error('video');
+    const seek=async t=>{const w=once(v,'seeked');v.currentTime=t;await w},probes=[];
+    for(let i=0;i<8;i++){const t=dur*(i+.5)/8;await seek(t);probes.push({t,l:lum(draw(v,v.videoWidth,v.videoHeight,48))})}
+    const bright=[...probes].sort((a,b)=>b.l-a.l)[0].t,mid=probes[4].t,times=bright===mid?[bright]:[bright,mid].sort((a,b)=>a-b),frames=[];
+    for(const t of times){await seek(t);frames.push(draw(v,v.videoWidth,v.videoHeight,768))}
+    const blobs=await Promise.all(frames.map(blobOf)),m=frames.reduce((a,b)=>lum(b)>lum(a)?b:a);
+    return{video:true,blobs,count:frames.length,url:m.toDataURL('image/jpeg',.85),thumb:draw(m,m.width,m.height,220).toDataURL('image/jpeg',.64),lum:Math.max(...frames.map(lum)),small:Math.min(v.videoWidth,v.videoHeight)<120};
+  }finally{v.removeAttribute('src');v.load();URL.revokeObjectURL(src)}
+}
+
+/* ---------- Gemini Sky AI via Netlify Function (Main: gemini-4-hydrogen, Backup: gemini-3.5-flash-lite) ---------- */
+const API_PROXY='/.netlify/functions/scan';
+const MAIN_MODEL='gemini-4-hydrogen';
+const BACKUP_MODEL='gemini-3.5-flash-lite';
+
+const toBase64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+const CATALOG=CLOUDS.map(c=>`${c.id}: ${c.name} [${GROUPS[c.g]}] — ${c.look}`).join('\n');
+
+function friendlyError(e){
+  if(!navigator.onLine)return 'You appear to be offline. Connect to the internet and try again.';
+  const s=e?.status||0,m=(e?.message||'').toLowerCase();
+  if(s===429||/quota|rate|limit|resource_exhausted|exceeded/.test(m))return 'Too many people are scanning right now. Please wait a minute and try again.';
+  if(s===502||s===504||/timeout/.test(m))return 'The sky scan took a little too long. Please try again.';
+  if(s===500||s===401||s===403||/key/.test(m))return 'The sky scanner is temporarily unavailable. Please try again later.';
+  if(/network|fetch/.test(m))return 'Could not connect to the sky scanner. Check your internet and try again.';
+  return 'Something went wrong while scanning. Please try again in a moment.';
+}
+
+async function callSkyModel(model,p,fb,setProg,mine){
+  let progTimer=null;
+  try{
+    const imageParts=[];
+    for(const blob of p.blobs){
+      const rawBase64ImageString=await toBase64(blob);
+      imageParts.push({inline_data:{mime_type:'image/jpeg',data:rawBase64ImageString}});
+    }
+    if(mine!==ctl||mine.signal.aborted)return null;
+
+    let pctNow=model===BACKUP_MODEL?35:22;
+    setProg(pctNow,model===BACKUP_MODEL?'USING BACKUP SKY MODEL…':'SENDING SKY TO NIMBO AI…');
+    progTimer=setInterval(()=>{
+      if(mine!==ctl||mine.signal.aborted){clearInterval(progTimer);return}
+      pctNow=pctNow+(93-pctNow)*0.12;
+      const stepMsg=pctNow<48?(model===BACKUP_MODEL?'USING BACKUP SKY MODEL…':'SENDING SKY TO NIMBO AI…'):pctNow<75?'EXAMINING CLOUD TEXTURE & ALTITUDE…':'MATCHING CLOUD CLASSIFICATION…';
+      setProg(pctNow,stepMsg);
+    },400);
+
+    const pastCorrections=notes.slice(0,12).map(x=>x.said).join('; ');
+    const prompt=`You are an expert WMO-certified meteorologist and sky observer. Carefully inspect the sky image(s) and identify the exact cloud types, features, optical effects, lightning, tornadoes, or sky extras using ONLY the exact IDs in the catalog below.
+
+CATALOG (id: Name [Group] — visual clues):
+${CATALOG}
+
+${pastCorrections?`PAST USER CALIBRATION NOTES (learn from how this user distinguishes local skies):\n${pastCorrections}\n\n`:''}${fb?.note?`USER HINT FOR THIS RECHECK: "${fb.note}"\n\n`:''}METEOROLOGICAL IDENTIFICATION RULES:
+1. Check altitude & texture first:
+   - High ice clouds (fibrous/wispy/translucent): cirrus, cirrocumulus (tiny unshaded grains <1 finger wide), cirrostratus (thin veil where sun casts shadows or forms a halo).
+   - Mid-level clouds: altocumulus (1-3 finger shaded lumps/rolls), altostratus (uniform grey-blue sheet, sun looks dim as through frosted glass, no halo).
+   - Low clouds: stratocumulus (large clumped rolls >fist wide with gaps), stratus (flat featureless low grey fog-like sheet), nimbostratus (thick dark rain-producing layer hiding sun completely).
+   - Vertical cumulus growth: humilis (wider than tall, fair) -> mediocris (as tall as wide) -> congestus (tall sharp cauliflower tower) -> calvus (softening top, storm starting) -> capillatus/cumulonimbus (fibrous icy top / anvil / rain / lightning).
+2. Prefer the most specific accurate match as hit #1 (for example, pick "humilis" or "congestus" or "lenticularis" over generic "cumulus" if clearly visible; pick "uncinus" if hooked cirrus; pick "cumulonimbus" for a full storm).
+3. You may include up to 3 hits if distinct secondary layers, features (e.g. incus, mamma, virga, arcus, pileus, asperitas, contrail), optical phenomena (rainbow, halo, sundog, crepuscular), or sky extras (plane, bird) are clearly visible alongside the main cloud.
+4. Do NOT guess rare/extreme phenomena (tornadoes, funnel clouds, sprites, ball lightning, noctilucent, nacreous) unless there is unmistakable visual proof.
+5. If the image is indoors, shows no sky, is completely obscured, or cannot be identified, return {"hits":[],"reason":"Brief explanation"}.
+
+Return strict JSON only in this format:
+{"hits":[{"id":"exact_id","confidence":85,"evidence":"1 short sentence citing the specific visual features seen in this photo."}],"reason":""}`;
+
+    const generationConfig={responseMimeType:'application/json'};
+    if(model===MAIN_MODEL)generationConfig.thinkingConfig={thinkingLevel:'medium'};
+
+    const response=await fetch(API_PROXY,{
+      method:'POST',
+      signal:mine.signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model,
+        payload:{
+          contents:[{parts:[{text:prompt},...imageParts]}],
+          generationConfig
+        }
+      })
+    });
+    const data=await response.json();
+    clearInterval(progTimer);
+    if(mine!==ctl||mine.signal.aborted)return null;
+    if(!response.ok){
+      const err=new Error(data?.error?.message||`HTTP ${response.status}`);
+      err.status=response.status;
+      throw err;
+    }
+
+    setProg(100,'SCAN COMPLETE!');
+    const resultText=(data?.candidates?.[0]?.content?.parts||[]).filter(pt=>pt.text&&!pt.thought).map(pt=>pt.text).join('');
+    const parsed=JSON.parse(resultText.replace(/^```json\s*|\s*```$/g,'').trim());
+    const hits=(parsed.hits||[])
+      .map(h=>({id:String(h.id||'').toLowerCase(),confidence:Math.max(0,Math.min(100,Math.round(Number(h.confidence)||0))),evidence:String(h.evidence||'Matched by Nimbo sky analysis.')}))
+      .filter(h=>byId[h.id])
+      .sort((a,b)=>b.confidence-a.confidence)
+      .filter((h,i)=>i===0?h.confidence>=FLOOR:i<3&&h.confidence>=20);
+    return {hits,reason:parsed.reason||''};
+  }finally{clearInterval(progTimer)}
+}
+
+const fail=(p,why,extra={})=>{state={s:'fail',url:p.url,p,title:'Unidentifiable',msg:'Point your camera at the sky and try again.',why,...extra};render();scrollTo(0,0)};
+async function scan(p,fb){
+  const back=extra=>{state={...fb.state,fbOpen:false,...extra};render();scrollTo(0,0)};
+  if(p.lum<5)return fail(p,'The photo looks too dark to see the sky.');if(p.small)return fail(p,'This photo is a bit too small. Try a clearer shot.');
+  if(fb&&fb.id){restore(fb.state.gain.undo);addNote({t:Date.now(),said:`${byId[fb.state.hits[0].id].name} corrected to ${byId[fb.id].name}`,result:'Updated to: '+byId[fb.id].name});const hits=[{id:fb.id,confidence:85,evidence:'Updated from your observation.'}],gain=record(hits,p);state={s:'done',p,verdict:`Updated to ${byId[fb.id].name}.`,url:p.url,video:p.video,hits,gain,why:''};tab='scan';delete state.open;render();scrollTo(0,0);return}
+  const mine=ctl=new AbortController();
+  let prog=8;
+  state={s:'busy',url:p.url,video:p.video,re:!!fb,prevState:fb?.state,prog,msg:p.video?'PREPARING VIDEO FRAMES…':'PREPARING SKY PHOTO…'};
+  render();scrollTo(0,0);
+  const setProg=(pct,msg)=>{
+    prog=Math.max(prog,Math.min(100,Math.round(pct)));
+    if(state.s==='busy'){state.prog=prog;if(msg)state.msg=msg}
+    const b=$('#scanbar'),t=$('#scanpct'),m=$('#scanmsg');
+    if(b)b.style.width=prog+'%';
+    if(t)t.textContent=prog+'%';
+    if(m&&msg)m.textContent=msg;
+  };
+  try{
+    const q=getQuota();
+    let res=null,usedBackup=false,backupReason='';
+    if(q.used>=DAILY_MAX||q.exhausted){
+      usedBackup=true;
+      backupReason=`You used ${Math.min(q.used,DAILY_MAX)} / ${DAILY_MAX} accurate scans today — scanned with our faster backup model (less accurate).`;
+      res=await callSkyModel(BACKUP_MODEL,p,fb,setProg,mine);
+    }else{
+      try{
+        res=await callSkyModel(MAIN_MODEL,p,fb,setProg,mine);
+        if(mine!==ctl||mine.signal.aborted||!res)return;
+        const latest=getQuota();
+        saveQuota({day:latest.day,used:latest.used+1,exhausted:false});
+      }catch(mainErr){
+        if(mine!==ctl||mine.signal.aborted||mainErr?.name==='AbortError')throw mainErr;
+        const msg=(mainErr?.message||'').toLowerCase();
+        const isLimitOrTimeout=mainErr?.status===429||mainErr?.status===502||mainErr?.status===504||/quota|rate|limit|resource_exhausted|exceeded|timeout/.test(msg);
+        if(!isLimitOrTimeout)throw mainErr;
+        const latest=getQuota();
+        if(/day|daily|perday/.test(msg))saveQuota({day:latest.day,used:DAILY_MAX,exhausted:true});
+        usedBackup=true;
+        backupReason='The main sky model is busy right now, so our backup model scanned this instead (results may be slightly less accurate).';
+        setProg(28,'MAIN MODEL BUSY · TRYING BACKUP MODEL…');
+        res=await callSkyModel(BACKUP_MODEL,p,fb,setProg,mine);
+      }
+    }
+    if(mine!==ctl||mine.signal.aborted||!res)return;
+
+    const hits=res.hits;
+    if(!hits.length)return fb?back({verdict:'No stronger match found.'}):fail(p,res.reason||'The sky looks a bit unclear here.');
+    if(fb)restore(fb.state.gain.undo);const gain=record(hits,p);
+    state={s:'done',p,verdict:fb?'Scanned again.':'',url:p.url,video:p.video,hits,gain,backup:usedBackup,backupReason,why:hits[0].confidence<MIN?'Several sky types looked similar.':''};tab='scan';delete state.open;render();scrollTo(0,0);
+    if(gain.up||(isRare(byId[hits[0].id])&&hits[0].confidence>=MIN&&gain.gain))confetti(byId[hits[0].id].p<.1?110:60);
+  }catch(e){
+    if(mine!==ctl||e?.name==='AbortError')return;
+    console.error(e);
+    if(fb)return back({verdict:'Could not finish rechecking right now. Please try again.'});
+    fail(p,'',{title:'Could not scan right now',msg:friendlyError(e),retry:true});
+  }
+}
+
+function confetti(n){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='confetti';e.style.cssText=`left:${Math.random()*98}%;background:var(--${['cyan','pink','yellow','green'][i%4]});animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4200)}}
+document.addEventListener('change',async e=>{
+  const t=e.target;if(t.id=='gf'){gf=t.value;$('#list').innerHTML=pediaList();return}if(t.type!='file'||!t.files[0])return;
+  const f=t.files[0];t.value='';const video=f.type.startsWith('video/')||/\.(mp4|mov|webm|mkv|3gp)$/i.test(f.name),mine=++job;
+  ctl?.abort();ctl=null;state={s:'read'};tab='scan';render();
+  try{const p=await(video?prepVideo(f):prepPhoto(f));if(mine==job)await scan(p)}
+  catch{if(mine!=job)return;state={s:'home'};render();view.insertAdjacentHTML('afterbegin',`<div class="box warn">${video?'That video could not be opened. Try another clip.':'That photo could not be opened. Try another image.'}</div>`)}
+});
+document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;$('#list').innerHTML=pediaList()}});
+let back=0;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;if(b.id=='nimbo')return poke();const d=b.dataset;
+  if(d.tab){tab=d.tab;delete state.open;render();scrollTo(0,0)}else if(d.open){back=scrollY;state.open=d.open;render();scrollTo(0,0)}
+  else if(d.act=='back'){delete state.open;render();scrollTo(0,back)}else if(d.act=='gos'){tab='scan';render()}
+  else if(d.act=='cancel'){ctl?.abort();ctl=null;state=state.prevState?{...state.prevState,fbOpen:false}:{s:'home'};render()}
+  else if(d.act=='fbopen'){state.fbOpen=true;render();$('#fbform').scrollIntoView()}else if(d.act=='fbclose'){state.fbOpen=false;render()}
+  else if(d.act=='recheck'){const id=$('#fbid').value,note=$('#fbnote').value.trim();scan(state.p,{id,note,state})}else if(d.act=='retry')scan(state.p);
+});
+rank();render();
+</script>
+</body>
+</html>
